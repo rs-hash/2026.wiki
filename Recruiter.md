@@ -38,3 +38,7 @@
 
 # 9. Remote or hybrid
 > I'm flexible and happy to work according to the team's expectations. In my current role, I work from the office three days a week, so I'm comfortable with a hybrid setup.
+
+# 10. Questions You Should Ask the Recruiter
+> 1. What does the interview process look like after this conversation?
+> 1. 
