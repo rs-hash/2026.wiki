@@ -182,3 +182,37 @@
 
 > 1. We focused on Core Web Vitals by implementing lazy loading, virtualization, bundle optimization, caching, and reducing unnecessary re-renders.
 
+# 19. Tell me about a recent challenge.
+
+> 1. One recent challenge involved performance. Our pages contained many CMS-driven components, and the application was downloading JavaScript for components users never interacted with.
+
+> 1. I proposed building a lazy-loaded component registry combined with dynamic imports.
+
+> 1. Instead of loading every component upfront, each component was loaded only when needed.
+
+> 1. That reduced vendor bundle size from roughly 279 KB to 175 KB, improved Lighthouse scores from 35 to 75, and noticeably improved Core Web Vitals.
+
+> 1. Beyond performance, it also made the architecture cleaner because adding new components no longer required changing the rendering engine.
+
+# 20. How do you design React architecture?
+I usually think about architecture in five areas:
+
+> 1. Scalability – Can multiple teams build independently?
+> 1. Performance – Lazy loading, code splitting, virtualization, caching, and minimizing re-renders.
+> 1. Maintainability – Feature-based organization, reusable components, and clear ownership.
+> 1. Security – CSP, XSS prevention, secure handling of third-party integrations, and addressing static analysis findings like Veracode.
+> 1. Developer Experience – Consistent patterns, reusable hooks, shared libraries, linting, testing, and good documentation.
+
+# 21. What architecture are you most proud of?
+> The architecture I'm most proud of is the dynamic CMS-driven React architecture we built at Ameriprise. Instead of tightly coupling the UI to CMS content, we introduced a registry-based approach with lazy loading. It allowed teams to add new components independently, improved scalability, reduced the initial bundle size, and significantly improved Lighthouse and Core Web Vitals. It also made the codebase much easier to maintain as the application continued to grow.
+
+# 22. Have you led projects?
+1. > As a Lead Engineer, I regularly own frontend initiatives from design through production.
+
+1. > That includes discussing requirements with product managers, reviewing architecture, coordinating with backend teams, mentoring junior engineers, performing code reviews, resolving production issues, and ensuring projects are delivered on time.
+
+# 23. ACCESSIBILITY
+> 1. Perceivable: Users must be able to see or hear the content, such as providing text alternatives for images.
+> 1. Operable: Users must be able to navigate and use controls, like making all features work with a keyboard.
+> 1. Understandable: Information and text must be clear, readable, and predictable.
+> 1. Robust: Content must work well with current and future assistive tools, like screen readers.
