@@ -41,4 +41,4 @@
 
 # 10. Questions You Should Ask the Recruiter
 > 1. What does the interview process look like after this conversation?
-> 1. 
+> 1. What technologies are most commonly used beyond React and TypeScript?
