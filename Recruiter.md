@@ -42,3 +42,26 @@
 # 10. Questions You Should Ask the Recruiter
 > 1. What does the interview process look like after this conversation?
 > 1. What technologies are most commonly used beyond React and TypeScript?
+
+
+# 11. Tell me about your current role
+> Currently I'm a Lead Front-End Engineer at Ameriprise Financial. I primarily work on large React applications powering the company's public-facing website.
+
+> My day-to-day work includes designing and building reusable React components, implementing new business features, collaborating with designers, product managers, backend engineers and QA, and ensuring high code quality through unit testing and code reviews.
+
+> I've also been heavily involved in improving application performance, accessibility, and frontend security. Recently I led an initiative to improve Core Web Vitals, where we increased one application's Lighthouse score from around 30 to 75. I also work on enforcing Content Security Policy and fixing security findings identified through Veracode scans.
+
+# 12. Tell me about improving Core Web Vitals.
+
+> Core Web Vitals are three specific metrics—Largest Contentful Paint (LCP), Interaction to Next Paint (INP), and Cumulative Layout Shift (CLS)
+> —that Google uses to measure real-world user experience regarding page loading speed, responsiveness, and visual stability.
+
+### The Three Metrics
+> 1. Largest Contentful Paint (LCP): Measures loading performance; should occur within 2.5 seconds of the page starting to load.
+> 1. Interaction to Next Paint (INP): Measures page responsiveness and click/tap latency; should be under 200 milliseconds.
+> 1. Cumulative Layout Shift (CLS): Measures visual stability and unexpected content shifting; should score less than 0.[1]
+
+### Why They Matter
+
+> 1. Search Rankings: Google factors these scores into its search algorithms to reward user-friendly pages.
+> 1. User Retention: Fast, stable, and responsive pages reduce bounce rates and increase customer satisfaction
