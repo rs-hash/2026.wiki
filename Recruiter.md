@@ -281,4 +281,70 @@ I usually think about architecture in five areas:
 
 > "I enjoy architecture discussions because that's where many of the long-term engineering decisions are made. I like evaluating trade-offs rather than just choosing technologies. For example, when deciding whether to introduce lazy loading, a new state management approach, or a reusable component framework, I consider performance, developer experience, maintainability, and how the application will evolve over the next few years. As a lead, I also make sure the team understands the reasoning behind those decisions so we maintain consistency across the codebase."
 
-# 25. 
+# 25. How do you ensure code quality?
+> * "I believe code quality starts before the code is even written. We discuss the design, identify reusable patterns, and agree on the implementation approach before development begins.
+
+> * During development, I follow coding standards using TypeScript, ESLint, and Prettier, and I write modular, reusable React components instead of duplicating logic.
+
+> * Every change goes through peer code reviews where we focus not just on correctness, but also readability, maintainability, performance, accessibility, and security.
+
+> * I also write unit tests for business logic and components, verify edge cases, and ensure there are no regressions. Before deployment, our CI/CD pipeline runs linting, automated tests, and build validations.
+
+> * At Ameriprise, we also integrated Veracode into our pipeline, so every release was checked for security vulnerabilities. I worked on fixing CSP issues and other findings to ensure the application met security standards.
+
+> * As a lead, I also mentor engineers during code reviews so we maintain a consistent, high-quality codebase across the team."
+
+> * Keywords to mention
+
+> * TypeScript
+> * ESLint
+> * Prettier
+> * Code Reviews
+> * Unit Testing
+> * CI/CD
+> * Accessibility
+> * Performance
+> * Veracode
+> * Security
+
+# 26.What testing strategy do you follow?
+> "I like following the testing pyramid. I write more unit tests because they're fast, reliable, and catch most issues early.
+
+> For React components, I use Jest and React Testing Library to test behavior from the user's perspective rather than implementation details. I focus on rendering, user interactions, state changes, and business logic.
+
+> For critical user flows, we rely on end-to-end tests to ensure the application works correctly across the browser.
+
+> I also manually verify responsive layouts, accessibility, and browser compatibility before release.
+
+> My goal is to automate as much as possible while keeping the tests maintainable."
+
+> If asked what you've tested:
+
+> You can say:
+
+> React components
+> Custom hooks
+> Utility functions
+> Redux logic
+> API mocking
+> Form validation
+> Error handling
+> Loading states
+> User interactions
+
+Walk me through your resume.
+What's the most impactful project you've worked on?
+What's your role in architecture discussions?
+How do you handle disagreements with teammates?
+Tell me about a production issue you resolved.
+How do you ensure code quality?
+What testing strategy do you follow?
+How do you stay current with React and frontend technologies?
+Have you worked with CI/CD pipelines?
+Have you worked with Agile or Scrum?
+What's your experience with cloud platforms?
+What's your preferred way of collaborating with designers and product managers?
+What are your salary expectations?
+Are you authorized to work in the U.S.? Will you require sponsorship now or in the future?
+When would you be available to start?
+Do you have any interviews with other companies?
