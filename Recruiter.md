@@ -65,3 +65,32 @@
 
 > 1. Search Rankings: Google factors these scores into its search algorithms to reward user-friendly pages.
 > 1. User Retention: Fast, stable, and responsive pages reduce bounce rates and increase customer satisfaction
+
+> A Lead Engineer answer should focus on:
+
+> 1. finding bottlenecks
+> 1. prioritization
+> 1. implementation
+> 1. impact
+
+> Example
+
+> One of our applications had poor Lighthouse scores—around 30—which was impacting user experience.
+
+> I started by analyzing Lighthouse reports and Chrome DevTools to identify the biggest contributors to poor performance.
+
+> Some of the improvements included:
+
+> 1. reducing unnecessary JavaScript
+> 1. lazy loading components
+> 1. code splitting
+> 1. optimizing images
+> 1. reducing render blocking resources
+> 1. removing unused dependencies
+> 1. memoizing expensive React components
+> 1. improving API loading strategies
+> 1. optimizing fonts and caching
+
+> After several iterations we increased the performance score to around 75, while also improving Largest Contentful Paint and reducing bundle size.
+
+> Beyond the metrics, pages became noticeably faster for users.
