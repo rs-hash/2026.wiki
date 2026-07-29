@@ -332,19 +332,19 @@ I usually think about architecture in five areas:
 > Loading states
 > User interactions
 
-Walk me through your resume.
-What's the most impactful project you've worked on?
-What's your role in architecture discussions?
-How do you handle disagreements with teammates?
-Tell me about a production issue you resolved.
-How do you ensure code quality?
-What testing strategy do you follow?
-How do you stay current with React and frontend technologies?
-Have you worked with CI/CD pipelines?
-Have you worked with Agile or Scrum?
-What's your experience with cloud platforms?
-What's your preferred way of collaborating with designers and product managers?
-What are your salary expectations?
-Are you authorized to work in the U.S.? Will you require sponsorship now or in the future?
-When would you be available to start?
-Do you have any interviews with other companies?
+> 1. Walk me through your resume.
+> 1. What's the most impactful project you've worked on?
+> 1. What's your role in architecture discussions?
+> 1. How do you handle disagreements with teammates?
+> 1. Tell me about a production issue you resolved.
+> 1. How do you ensure code quality?
+> 1. What testing strategy do you follow?
+> 1. How do you stay current with React and frontend technologies?
+> 1. Have you worked with CI/CD pipelines?
+> 1. Have you worked with Agile or Scrum?
+> 1. What's your experience with cloud platforms?
+> 1. What's your preferred way of collaborating with designers and product managers?
+> 1. What are your salary expectations?
+> 1. Are you authorized to work in the U.S.? Will you require sponsorship now or in the future?
+> 1. When would you be available to start?
+> 1. Do you have any interviews with other companies?
