@@ -216,3 +216,10 @@ I usually think about architecture in five areas:
 > 1. Operable: Users must be able to navigate and use controls, like making all features work with a keyboard.
 > 1. Understandable: Information and text must be clear, readable, and predictable.
 > 1. Robust: Content must work well with current and future assistive tools, like screen readers.
+
+1. Visual, auditory, motor, cognitive
+
+1. Voiceover
+2. AXE devtools
+3. Color contrast
+4. accesibility tree
