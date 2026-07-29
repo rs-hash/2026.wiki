@@ -1,4 +1,4 @@
-# Tell me about yourself
+# 1. Tell me about yourself
 Hi, I’m Ramya. I’m a Lead Frontend Engineer with over 10 years of experience building scalable, secure, high-performing web applications using React, TypeScript, modern JavaScript and other frontend frameworks.
 
 Throughout my career, I've worked with IBM, Siemens, Oracle, and currently at Ameriprise my focus has been on transforming complex business challenges into fast, secure, and accessible user experiences.
