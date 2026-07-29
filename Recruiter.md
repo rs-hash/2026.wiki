@@ -217,9 +217,15 @@ I usually think about architecture in five areas:
 > 1. Understandable: Information and text must be clear, readable, and predictable.
 > 1. Robust: Content must work well with current and future assistive tools, like screen readers.
 
-1. Visual, auditory, motor, cognitive
+> 1. Visual, auditory, motor, cognitive
 
-1. Voiceover
-2. AXE devtools
-3. Color contrast
-4. accesibility tree
+> 1. Voiceover
+> 2. AXE devtools
+> 3. Color contrast
+> 4. accesibility tree
+
+> Accessibility is something I've worked on extensively.
+
+> I ensure components comply with WCAG standards by using semantic HTML, keyboard navigation, screen reader compatibility, proper ARIA attributes, sufficient color contrast, and focus management.
+
+> We also use automated tools together with manual testing to validate accessibility.
