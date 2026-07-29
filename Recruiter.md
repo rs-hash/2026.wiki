@@ -94,3 +94,91 @@
 > After several iterations we increased the performance score to around 75, while also improving Largest Contentful Paint and reducing bundle size.
 
 > Beyond the metrics, pages became noticeably faster for users.
+
+# 13. Tell me about frontend security.
+> Frontend security has been a major part of my recent work.
+
+> We use Veracode for static security scanning, and whenever vulnerabilities are reported I investigate the root cause and work with the team to remediate them.
+
+> I've also worked on enforcing strict Content Security Policy, preventing unsafe inline scripts, securing third-party integrations, and ensuring secure coding practices across our React applications.
+
+# 14. What issues did you fix using Veracode?
+> 1. Cross-Site Scripting (XSS)
+> 1. Unsafe DOM manipulation
+> 1. Dependency vulnerabilities
+> 1. Outdated npm packages
+> 1. Missing security headers
+> 1. Content Security Policy violations
+> 1. Sensitive information exposure
+
+> For every finding we analyzed whether it was a true vulnerability or false positive, fixed the issue, validated the solution, and reran the scan until it passed.
+
+# 15. Explain Content Security Policy
+> * Content Security Policy is a browser security mechanism that helps prevent attacks such as Cross-Site Scripting by controlling which sources are allowed to load scripts, styles, images, fonts, and other resources.
+
+> * In our applications we enforced strict CSP rules, removed inline scripts where possible, added nonces when necessary, and worked closely with developers to ensure new features complied with our security policies.
+
+# 16. What kind of React architecture do you work on?
+> 1. Most of the applications I've worked on follow a component-based architecture with reusable design system components.
+
+> 1. We organize the application into feature modules, shared UI libraries, hooks, services, utilities, and API layers.
+
+> 1. We use TypeScript for type safety, React Hooks for state management within components, and follow separation of concerns so UI components remain reusable while business logic is isolated.
+
+# 17. Can you tell me about th architecture you've worked on in Ameriprise?
+> 1. At Ameriprise, I work on a large enterprise React application that's integrated with Bloomreach CMS. Since multiple teams contribute features, one of my key responsibilities has been making the frontend scalable and maintainable rather than allowing it to grow into a monolith.
+
+> 1. One architectural decision I led was building a dynamic component registry. Instead of hardcoding CMS components throughout the application, we created a registry that maps CMS component names to React components dynamically.
+
+> 1. That gave us several benefits:
+
+> 1. New components can be added without modifying the rendering engine.
+> 1. Teams can develop features independently.
+> 1. Components are lazy-loaded, so users only download code for components on the current page.
+> 1. It reduced bundle size and improved maintainability.
+
+> 1. We also standardized reusable UI patterns, centralized shared hooks and utilities, and organized the application around feature modules instead of one large component hierarchy.
+
+> 1. Overall, the goal was to make the application easier to scale as more teams contributed.
+
+# 18. What architectural decisions have you made as a Lead?
+> 1. You can mention 5-6 decisions.
+
+> 1. 1. Dynamic Component Registry
+
+> 1. Since content comes from Bloomreach CMS, we introduced a registry that dynamically maps CMS components to React components. This decoupled the CMS from implementation details and made onboarding new components much easier.
+
+> 1. 2. Lazy Loading Strategy
+
+> 1. Rather than shipping every component in the initial bundle, we lazy-loaded page sections and heavier widgets. That significantly reduced JavaScript downloaded during initial page load and improved LCP.
+
+> 1. 3. Shared Component Library
+
+> 1. We created reusable UI components and custom hooks so different teams weren't implementing the same patterns repeatedly. That improved consistency and reduced maintenance.
+
+> 1. 4. Feature-based Folder Structure
+
+> 1. Instead of:
+
+> 1. components/
+> 1. pages/
+> 1. hooks/
+> 1. utils/
+
+> 1. We organized by feature:
+
+> 1. Dashboard/
+> 1. Portfolio/
+> 1. Accounts/
+> 1. Settings/
+
+> 1. That reduced coupling and made ownership much clearer.
+
+> 1. 5. Security Architecture
+
+> 1. Since the application handles financial information, I worked on strengthening the frontend security architecture by enforcing strict Content Security Policy, fixing Veracode findings, preventing XSS vulnerabilities, and ensuring third-party scripts complied with our CSP.
+
+> 1. 6. Performance Architecture
+
+> 1. We focused on Core Web Vitals by implementing lazy loading, virtualization, bundle optimization, caching, and reducing unnecessary re-renders.
+
