@@ -272,3 +272,13 @@ I usually think about architecture in five areas:
 > I ensure components comply with WCAG standards by using semantic HTML, keyboard navigation, screen reader compatibility, proper ARIA attributes, sufficient color contrast, and focus management.
 
 > We also use automated tools together with manual testing to validate accessibility.
+# 24. What's your role in architecture discussions?
+> 1. "As a Lead Frontend Engineer, I'm actively involved in architecture discussions from the early design phase through implementation. I work with architects, backend engineers, product managers, and security teams to evaluate different approaches and make decisions that balance scalability, performance, maintainability, and developer productivity.
+
+> 1. For example, at Ameriprise, we discussed how to build a frontend architecture that could support a large number of CMS-driven pages without increasing bundle size. I proposed using a dynamic component registry with lazy loading instead of importing every component upfront. That reduced the vendor bundle by about 37% and significantly improved Lighthouse scores and Core Web Vitals.
+
+> 1. I'm also involved in decisions around state management, API integration patterns, caching strategies, folder structure, reusable component libraries, authentication, security requirements like CSP, and how we can build features that are easy for multiple teams to maintain. My role isn't just writing code—it's helping the team choose the right technical direction based on both current needs and future scalability."
+
+> "I enjoy architecture discussions because that's where many of the long-term engineering decisions are made. I like evaluating trade-offs rather than just choosing technologies. For example, when deciding whether to introduce lazy loading, a new state management approach, or a reusable component framework, I consider performance, developer experience, maintainability, and how the application will evolve over the next few years. As a lead, I also make sure the team understands the reasoning behind those decisions so we maintain consistency across the codebase."
+
+# 25. 
