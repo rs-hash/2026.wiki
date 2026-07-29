@@ -30,3 +30,11 @@ I’ve always enjoyed solving challenging frontend problems, especially around p
 # 6. Salary expectations
 > I'm looking for a competitive offer that's aligned with the role, my experience, location and Cisco's compensation structure, I'd expect something toward the upper half of the posted range, but I'm open to discussing it further.
 
+# 7. Notice period
+> After the H-1B transfer is approved, I'll need about two weeks to complete my notice period
+
+# 8. Interview availability
+> I'm fairly flexible this week and next.
+
+# 9. Remote or hybrid
+> I'm flexible and happy to work according to the team's expectations. In my current role, I work from the office three days a week, so I'm comfortable with a hybrid setup.
