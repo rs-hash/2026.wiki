@@ -12,6 +12,49 @@
 
 > I’ve always enjoyed solving challenging frontend problems, especially around performance, scalability, security, and user experience. That’s one of the reasons this Cisco opportunity stood out to me. I’m excited about working on cloud infrastructure and enterprise security products, where building a simple and intuitive frontend can make complex technology easier for users.
 
+## Why CISCO
+
+> 1. There are three reasons.
+
+> 1. First, Cisco builds products that operate at massive enterprise scale, and I enjoy solving engineering challenges in that environment.
+
+> 1. Second, Cisco has a strong engineering culture focused on quality, security, and innovation, which aligns closely with the kind of work I've been doing around performance, accessibility, and frontend architecture.
+
+> 1. Finally, I see this as an opportunity to work on products that have a global impact while continuing to grow technically and collaborate with highly experienced engineers.
+
+## Why are you leaving Ameriprise?
+
+> 1. I've learned a great deal at Ameriprise and have had opportunities to work on performance optimization, accessibility, frontend security, and large React applications.
+
+> 1. At this point I'm looking for new technical challenges where I can contribute to products at even larger scale and continue growing as a frontend engineering leader.
+
+## What are you looking for?
+> 1. I'm looking for a role where I can work on complex frontend engineering problems, contribute to architecture decisions, collaborate with strong engineering teams, and continue growing as a technical leader while building products that have meaningful impact.
+
+## Tell me about a difficult challenge.
+
+### HAL API, RESOURCE API
+
+> 1. HAL API - only provides document props
+> 1. Resource API provides both but is primarily intended for React SDK - requires significant transformation a nd conventions on our side, we've already standardized on freemarker, introducing it now would introduce redundant API calss, JSON parsing, and duplicating what we already have - increasing the complexity. In future if we plan to move to bloomreach SPA resourceAPI would e the right fit
+
+### Use the STAR framework.
+
+> ### Situation
+
+> 1. One of our applications had very poor performance.
+
+> ### Task
+
+> 1. Improve user experience without changing business functionality.
+
+> ### Action
+
+> 1. Profiled the application, identified bottlenecks, introduced lazy loading, optimized rendering, reduced bundle size, removed unnecessary JavaScript, and collaborated with backend engineers to optimize API usage.
+
+> ### Result
+
+> 1. Improved Lighthouse performance from approximately 30 to 75 while also improving user experience.
 # 2. Are you authorized to work in the US?
 > Yes, I'm currently authorized to work in the U.S. on an H-1B visa. I'm in my third year
 
