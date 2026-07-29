@@ -11,3 +11,22 @@ Before Ameriprise, I worked at Oracle as a Senior Member Technical Staff, where 
 Before Oracle, I worked at Siemens, where I worked in IPORT which is a employee asset allocation, organzation tool, focused on modernizing the legacy applications using JavaScript and Angular. At IBM, I worked for Watson chat help Desk where I built a real-time Node.js dashboard to track Watson API health and worked on internationalization.
 
 I’ve always enjoyed solving challenging frontend problems, especially around performance, scalability, security, and user experience. That’s one of the reasons this Cisco opportunity stood out to me. I’m excited about working on cloud infrastructure and enterprise security products, where building a simple and intuitive frontend can make complex technology easier for users.
+
+# 2. Are you authorized to work in the US?
+> Yes, I'm currently authorized to work in the U.S. on an H-1B visa. I'm in my third year
+
+ ## If they ask "When does your current H-1B expire?"
+> My employer has already filed my extension, so it's currently being processed.
+
+# 3. Do you require sponsorship now or in the future?
+> Yes. I'll require continued H-1B sponsorship for future employment.
+
+# 4. What's your current location?
+> I'm currently based in Minneapolis, Minnesota.
+
+# 5. Are you open to relocation?
+> Yes. I noticed this role is based in San Jose, and I'm open to relocating if I'm selected for the position.
+
+# 6. Salary expectations
+> I'm looking for a competitive offer that's aligned with the role, my experience, location and Cisco's compensation structure, I'd expect something toward the upper half of the posted range, but I'm open to discussing it further.
+
