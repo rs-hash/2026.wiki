@@ -21,6 +21,14 @@
 > ### 1KB * 2,000,000 visitors = 1.91GB ( 2GB )
 > ### the total bandwidth usage reduction for 2 million visitors for 1 single file would be around 2GB
 
+## Performance story
+> * We noticed our vendor.js bundle had grown significantly. since this file was loaded by virtually every page, even small increases affected all users. I worked to analyze the bundle composition using webpack bundle analyzer and identified several optimization opportunities.
+> * The first improveemnt was optimizing imports, we found some libraries were importing entire packages when only small portion was needed. That reduced the vendor.js by roughly 5%
+> * Next, moved the audio and video functionality to separate chunk using code splitting since not everyone needed that, that reduced the bundle size even further.
+> * Also removed legacy jQuery dependency that was no longer required after modernizing several components. That alone reduced vendor.js by over 12%
+> * Another major optimization was replacing broad core-js imports with targeted polyfills so we only shipped browser support that we actually needed. That provided another 13% reduction. 
+> * Across several releases we reduced vendor.js from approximately 889KB to 525KB uncompressed which was 41% reduction overall. 
+> * Because the application receives millions of visitors, even a few KB saved per request translates into substantial bandwidth savings and improved load times for customers.
 ## Why CISCO
 
 > 1. There are three reasons.
