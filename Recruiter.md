@@ -12,6 +12,15 @@
 
 > I’ve always enjoyed solving challenging frontend problems, especially around performance, scalability, security, and user experience. That’s one of the reasons I’m excited about this opportunity.
 
+## AMP perf improvement
+> 1. vendor.js size improved from 889KB to 525KB ( 279KB -> 165KB after compression ) - 40% size reduction
+> 1. page-shell.css improved from 645KB to 337KB ( 106KB -> 46KB after compression ) - 56% size reduction
+> 1. page-shell.js improved  ( 32KB -> 21KB after compression ) - 33% size reduction
+
+> ### Even if we reduce 1KB to the bundle size, considering the 2 million new visitors per month, 
+> ### 1KB * 2,000,000 visitors = 1.91GB ( 2GB )
+> ### the total bandwidth usage reduction for 2 million visitors for 1 single file would be around 2GB
+
 ## Why CISCO
 
 > 1. There are three reasons.
