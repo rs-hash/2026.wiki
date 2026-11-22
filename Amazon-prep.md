@@ -1,2 +1,5 @@
-## 1. [Amazon-DSA](https://github.com/rs-hash/2026/wiki/Amazon-DSA)
-
+Amazon-DSA](https://github.com/rs-hash/2026/wiki/Amazon-DSA)
+JavaScript coding (write from scratch, no libraries)
+UI machine coding (build in 45-60 min; practice in vanilla JS and React)
+DSA + frontend hybrid problems (do these right after sections 1-3)
+Full interview questions (written out as an interviewer would ask them)
