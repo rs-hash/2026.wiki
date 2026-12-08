@@ -19,5 +19,10 @@ const A = debounce(testfn, 5000);
 A();
 A(); // Cancels the first call; logs "Hello, Test" once after 5 seconds
 
-
 ```
+> "When debounce runs, it initializes a timeoutId variable in its lexical scope and returns an inner wrapper function. Because of closures, that returned function maintains access to timeoutId in heap memory across multiple calls.
+> Every time the wrapper is invoked, it calls clearTimeout(timeoutId) to cancel any pending timer in the Web APIs, then schedules a new setTimeout for the specified delay. If calls keep coming in before the delay finishes, the timer keeps resetting. Once calls stop for the full duration, the callback finally moves to the Task Queue and invokes the original function using .apply(this, args) so we preserve both the caller's this context and the latest arguments."
+
+
+<img width="1230" height="1594" alt="image" src="https://github.com/user-attachments/assets/4436797c-8191-4b82-87c0-62f9bef86900" />
+
