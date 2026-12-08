@@ -26,3 +26,60 @@ A(); // Cancels the first call; logs "Hello, Test" once after 5 seconds
 
 <img width="1230" height="1594" alt="image" src="https://github.com/user-attachments/assets/4436797c-8191-4b82-87c0-62f9bef86900" />
 
+# 2. Debounce with flush, cancel
+
+```jsx
+/**
+ * @param {Function} func
+ * @param {number} wait
+ * @return {Function}
+ */
+export default function debounce(func, wait = 0) {
+  let timeoutId = null;
+  let lastArgs = null;
+  let lastThis = null;
+
+  function invoke() {
+    // Capture and clear references before calling func
+    // to prevent stale state or re-entrancy bugs
+    const args = lastArgs;
+    const context = lastThis;
+    clear();
+
+    if (args) {
+      return func.apply(context, args);
+    }
+  }
+
+  function clear() {
+    clearTimeout(timeoutId);
+    timeoutId = null;
+    lastArgs = null;
+    lastThis = null;
+  }
+
+  function debounced(...args) {
+    lastArgs = args;
+    lastThis = this;
+
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(invoke, wait);
+  }
+
+  debounced.cancel = function () {
+    clear();
+  };
+
+  debounced.flush = function () {
+    if (timeoutId !== null) {
+      return invoke();
+    }
+  };
+
+  return debounced;
+}
+
+
+
+
+```
