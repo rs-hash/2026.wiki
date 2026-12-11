@@ -1,1 +1,1 @@
-1. [JS Polyfills, Utilities](https://github.com/rs-hash/2026/wiki/JS-polyfill,-utilities)
+1. [JS Polyfills, Utilities](https://github.com/rs-hash/2026/wiki/polyfills,-utilities)
