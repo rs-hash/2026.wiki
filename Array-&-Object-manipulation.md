@@ -7,7 +7,7 @@
 <img width="1610" height="600" alt="image" src="https://github.com/user-attachments/assets/e610755f-904b-4fa4-b5e4-007c6a27fc57" />
 
 ## Object.entries()
-<img width="1652" height="666" alt="image" src="https://github.com/user-attachments/assets/c6712dc5-8563-492a-a696-7e3b1b595a7e" />
+<img alt="image" src="https://github.com/user-attachments/assets/c6712dc5-8563-492a-a696-7e3b1b595a7e" />
 
 ## Object.fromEntries(iterable)
 
