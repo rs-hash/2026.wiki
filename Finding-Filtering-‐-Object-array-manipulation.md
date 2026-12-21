@@ -117,12 +117,48 @@ function findAllHighestPaid(employees) {
 ```js
 { highest: null, lowest: null }
 ```
+
+SOLUTION
+```js
+function handleEmptyInput(employees){
+  if(employees.length === 0) return {highest: null, lowest: null}
+  let highest = employees[0]
+  let lowest = employees[0]
+
+  for(const emp of employees){
+    if(emp.salary > highest.salary) highest = emp
+    if(emp.salary < lowest.salary) lowest = emp
+  }
+
+  return { highest, lowest }
+}
+```
 ### 6. Find the salary spread (max - min).
 Expected output: 
 ```js 
 80000 (165000 - 85000)
 ```
 
+```js
+function findSalarySpread(employees) {
+  if (employees.length === 0) return 0;
+
+  let max = employees[0].salary;
+  let min = employees[0].salary;
+
+  for (const emp of employees) {
+    if (emp.salary > max) max = emp.salary;
+    if (emp.salary < min) min = emp.salary;
+  }
+
+  return max - min;
+}
+
+console.log(findSalarySpread(employees)); // 80000 (165000 - 85000)
+console.log(findSalarySpread([]));        // 0
+
+
+```
 ***
 
 ## Topic 9: Top N highest-paid employees (sort + slice)
