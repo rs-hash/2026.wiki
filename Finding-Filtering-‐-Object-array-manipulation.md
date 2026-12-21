@@ -60,6 +60,30 @@ Expected output:
 ```js
 { highest: { id: 2, name: "Liam", ... }, lowest: { id: 6, name: "Eli", ... } }
 ```
+
+SOLUTION
+```js
+function findHighestAndLowest(employees) {
+  if (employees.length === 0) {
+    return { highest: null, lowest: null };
+  }
+
+  let highest = employees[0];
+  let lowest = employees[0];
+
+  for (const emp of employees) {
+    if (emp.salary > highest.salary) {
+      highest = emp;
+    }
+    if (emp.salary < lowest.salary) {
+      lowest = emp;
+    }
+  }
+
+  return { highest, lowest };
+}
+
+```
 ### 4. Return all employees tied for the highest salary.
 Expected output: 
 ```js
