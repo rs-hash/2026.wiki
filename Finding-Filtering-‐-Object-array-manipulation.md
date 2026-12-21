@@ -18,10 +18,42 @@ Expected output:
 { id: 2, name: "Liam", department: "Engineering", salary: 165000, active: true }
 ```
 
+SOLUTION
+```js
+function returnHighest(employees) {
+    if(employees.length === 0) return null
+
+    let highest = employees[0]
+
+    for(const emp of employees){
+        if(emp.salary > highest.salary){
+            highest = emp
+        }
+    }
+    return highest
+}
+
+```
 ### 2. Find the single lowest-paid employee.
 Expected output: 
 ```js
 { id: 6, name: "Eli", department: "HR", salary: 85000, active: false }
+```
+
+SOLUTION
+```js
+function returnLowest(employees) {
+    if(employees.length === 0) return null
+
+    let lowest = employees[0]
+
+    for(const emp of employees){
+        if(emp.salary < lowest.salary){
+            lowest = emp
+        }
+    }
+    return lowest
+}
 ```
 ### 3. Find both highest and lowest in one pass.
 Expected output: 
