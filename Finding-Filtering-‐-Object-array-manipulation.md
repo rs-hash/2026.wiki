@@ -13,23 +13,36 @@ const employees = [
 ## Topic 8: Highest or lowest salary overall
 
 ### 1. Find the single highest-paid employee (first on tie).
-	• Input: employees
-	• Expected output: { id: 2, name: "Liam", department: "Engineering", salary: 165000, active: true }
+Expected output: 
+```js
+{ id: 2, name: "Liam", department: "Engineering", salary: 165000, active: true }
+```
 ### 2. Find the single lowest-paid employee.
-	• Input: employees
-	• Expected output: { id: 6, name: "Eli", department: "HR", salary: 85000, active: false }
+Expected output: 
+```js
+{ id: 6, name: "Eli", department: "HR", salary: 85000, active: false }
+```
 ### 3. Find both highest and lowest in one pass.
-	• Input: employees
-	• Expected output: { highest: { id: 2, name: "Liam", ... }, lowest: { id: 6, name: "Eli", ... } }
+Expected output: 
+```js
+{ highest: { id: 2, name: "Liam", ... }, lowest: { id: 6, name: "Eli", ... } }
+```
 ### 4. Return all employees tied for the highest salary.
-	• Input: employees
-	• Expected output: [Liam (165000), Noah (165000)]
+Expected output: 
+```js
+[Liam (165000), Noah (165000)]
+```
 ### 5. Handle an empty input safely.
-	• Input: []
-	• Expected output: { highest: null, lowest: null }
+	Input: []
+	Expected output: 
+```js
+{ highest: null, lowest: null }
+```
 ### 6. Find the salary spread (max - min).
-	• Input: employees
-	• Expected output: 80000 (165000 - 85000)
+Expected output: 
+	```js
+80000 (165000 - 85000)
+```
 
 ## Topic 9: Top N highest-paid employees (sort + slice)
 
