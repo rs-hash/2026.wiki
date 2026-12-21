@@ -10,9 +10,9 @@ const employees = [
 ];
 ```
 
-## Topic 8: Highest or lowest salary overall
+# Topic 8: Highest or lowest salary overall
 
-### 1. Find the single highest-paid employee (first on tie).
+## 1. Find the single highest-paid employee (first on tie).
 Expected output: 
 ```js
 { id: 2, name: "Liam", department: "Engineering", salary: 165000, active: true }
@@ -34,7 +34,7 @@ function returnHighest(employees) {
 }
 
 ```
-### 2. Find the single lowest-paid employee.
+## 2. Find the single lowest-paid employee.
 Expected output: 
 ```js
 { id: 6, name: "Eli", department: "HR", salary: 85000, active: false }
@@ -55,7 +55,7 @@ function returnLowest(employees) {
     return lowest
 }
 ```
-### 3. Find both highest and lowest in one pass.
+## 3. Find both highest and lowest in one pass.
 Expected output: 
 ```js
 { highest: { id: 2, name: "Liam", ... }, lowest: { id: 6, name: "Eli", ... } }
