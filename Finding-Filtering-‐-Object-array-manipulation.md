@@ -40,7 +40,7 @@ Expected output:
 ```
 ### 6. Find the salary spread (max - min).
 Expected output: 
-	```js
+	```js 
 80000 (165000 - 85000)
 ```
 
