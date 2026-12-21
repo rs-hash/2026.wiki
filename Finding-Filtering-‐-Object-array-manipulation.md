@@ -227,7 +227,11 @@ findIndex -> 5, findLast -> { id: 3, name: "Noah", ... }
 ```js
 ([{ dept: "Sales", members: [{ id: 4, name: "Aria" }] }], 4)
 ```
-* 	Expected output: ```js
+* 	Expected output: 
+```js
 { id: 4, name: "Aria" }
 ```
+
+***
+
 
