@@ -89,6 +89,28 @@ Expected output:
 ```js
 [Liam (165000), Noah (165000)]
 ```
+
+SOLUTION
+```js
+function findAllHighestPaid(employees) {
+  if (employees.length === 0) return [];
+
+  let maxSalary = employees[0].salary;
+  let winners = [];
+
+  for (const emp of employees) {
+    if (emp.salary > maxSalary) {
+      maxSalary = emp.salary;
+      winners = [emp];
+    } else if (emp.salary === maxSalary) {
+      winners.push(emp);
+    }
+  }
+
+  return winners;
+}
+
+```
 ### 5. Handle an empty input safely.
 	Input: []
 	Expected output: 
