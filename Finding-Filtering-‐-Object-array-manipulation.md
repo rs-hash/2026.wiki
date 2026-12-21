@@ -17,6 +17,7 @@ Expected output:
 ```js
 { id: 2, name: "Liam", department: "Engineering", salary: 165000, active: true }
 ```
+
 ### 2. Find the single lowest-paid employee.
 Expected output: 
 ```js
@@ -40,33 +41,57 @@ Expected output:
 ```
 ### 6. Find the salary spread (max - min).
 Expected output: 
-	```js 
+```js 
 80000 (165000 - 85000)
 ```
+
+***
 
 ## Topic 9: Top N highest-paid employees (sort + slice)
 
 1. Get the top 2 highest-paid employees without mutating employees.
-	• Input: (employees, 2)
-	• Expected output: [Liam (165000), Noah (165000)]
-2. Get the top 3 highest-paid employees with alphabetical tie-breaking (name ascending).
-	• Input: (employees, 3)
-	• Expected output: [Liam (165000), Noah (165000), Maya (140000)]
-3. Get only the names of the bottom 2 lowest-paid employees.
-	• Input: (employees, 2)
-	• Expected output: ["Eli", "Aria"]
-4. Get the top N employees inside a specific department.
-	• Input: (employees, "Engineering", 2)
-	• Expected output: [Liam (165000), Noah (165000)]
-5. Handle n <= 0 and n > employees.length.
-	• Input: (employees, 0) and (employees, -1) and (employees, 20)
-	• Expected output: [], [], and all 6 employees sorted descending
+* 	Input: (employees, 2)
+* 	Expected output: 
+```js
 
-Topic 10: Second-highest salary (overall and per department)
+[Liam (165000), Noah (165000)]
+
+```
+2. Get the top 3 highest-paid employees with alphabetical tie-breaking (name ascending).
+* 	Input: (employees, 3)
+* 	Expected output: 
+```js
+[Liam (165000), Noah (165000), Maya (140000)]
+```
+3. Get only the names of the bottom 2 lowest-paid employees.
+* 	Input: (employees, 2)
+* 	Expected output: 
+```js
+["Eli", "Aria"]
+```
+4. Get the top N employees inside a specific department.
+* 	Input: (employees, "Engineering", 2)
+* 	Expected output: 
+```js
+[Liam (165000), Noah (165000)]
+```
+5. Handle n <= 0 and n > employees.length.
+* 	Input: (employees, 0) and (employees, -1) and (employees, 20)
+* 	Expected output: 
+```js
+[], [], and all 6 employees sorted descending
+```
+
+***
+
+## Topic 10: Second-highest salary (overall and per department)
 
 1. Find the second-highest distinct salary overall (ignoring ties at the top).
-	• Input: employees
-	• Expected output: 140000
+* 	Input: employees
+* 	Expected output: 
+```js
+140000
+```
 2. Return all employees who earn the second-highest distinct salary.
 	• Input: employees
 	• Expected output: [{ id: 1, name: "Maya", department: "Engineering", salary: 140000, active: true }]
