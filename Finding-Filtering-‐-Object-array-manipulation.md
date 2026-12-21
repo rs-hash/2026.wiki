@@ -93,82 +93,141 @@ Expected output:
 140000
 ```
 2. Return all employees who earn the second-highest distinct salary.
-	• Input: employees
-	• Expected output: [{ id: 1, name: "Maya", department: "Engineering", salary: 140000, active: true }]
+* 	Input: employees
+* 	Expected output: 
+```js
+[{ id: 1, name: "Maya", department: "Engineering", salary: 140000, active: true }]
+```
 3. Find the second-highest distinct salary when all salaries are identical.
-	• Input: [{ id: 1, salary: 100000 }, { id: 2, salary: 100000 }]
-	• Expected output: null
+* 	Input: [{ id: 1, salary: 100000 }, { id: 2, salary: 100000 }]
+* 	Expected output: null
 4. Find the second-highest distinct salary per department.
-	• Input: employees
-	• Expected output: { Engineering: 140000, Sales: 95000, HR: null }
+* 	Input: employees
+* 	Expected output: 
+```js
+{ Engineering: 140000, Sales: 95000, HR: null }
+```
 5. Generalize to the K-th highest distinct salary overall.
-	• Input: (employees, 3)
-	• Expected output: 120000 (distinct order: 165000, 140000, 120000, 95000, 85000)
+* 	Input: (employees, 3)
+* 	Expected output: 
+```js
+120000 (distinct order: 165000, 140000, 120000, 95000, 85000)
+```
 
-Topic 11: Highest-paid employee in each department
+***
+
+## Topic 11: Highest-paid employee in each department
 
 1. Get the single highest-paid employee object per department (first on tie).
-	• Input: employees
-	• Expected output: { Engineering: Liam (165000), Sales: Zoe (120000), HR: Eli (85000) }
-2. Get all tied highest-paid employees per department.
-	• Input: employees
-	• Expected output: { Engineering: [Liam (165000), Noah (165000)], Sales: [Zoe (120000)], HR: [Eli (85000)] }
-3. Get only the highest salary number per department.
-	• Input: employees
-	• Expected output: { Engineering: 165000, Sales: 120000, HR: 85000 }
-4. Get the highest-paid active employee per department (skip inactive rows).
-	• Input: employees
-	• Expected output: { Engineering: Liam (165000), Sales: Zoe (120000), HR: null }
+* 	Input: employees
+* 	Expected output:
+```js
+{ Engineering: Liam (165000), Sales: Zoe (120000), HR: Eli (85000) }
+```
 
-Topic 12: Filter employees with salary above the average
+2. Get all tied highest-paid employees per department.
+* Input: employees
+* Expected output: 
+```js
+{ Engineering: [Liam (165000), Noah (165000)], Sales: [Zoe (120000)], HR: [Eli (85000)] }
+```
+3. Get only the highest salary number per department.
+* 	Input: employees
+* 	Expected output: 
+```js
+{ Engineering: 165000, Sales: 120000, HR: 85000 }
+```
+4. Get the highest-paid active employee per department (skip inactive rows).
+* 	Input: employees
+* 	Expected output: 
+```js
+{ Engineering: Liam (165000), Sales: Zoe (120000), HR: null }
+```
+
+## Topic 12: Filter employees with salary above the average
 
 1. Filter employees earning strictly above the company average (128333.33).
-	• Input: employees
-	• Expected output: [Maya (140000), Liam (165000), Noah (165000)]
+	* Input: employees
+* 	Expected output: 
+```js
+[Maya (140000), Liam (165000), Noah (165000)]
+```
 2. Filter employees earning above their own department's average.
-	• Input: employees (averages: Eng 156666.67, Sales 107500, HR 85000)
-	• Expected output: [Liam (165000), Noah (165000), Zoe (120000)]
+* 	Input: employees (averages: Eng 156666.67, Sales 107500, HR 85000)
+* 	Expected output: 
+```js
+[Liam (165000), Noah (165000), Zoe (120000)]
+```
 3. Return each employee annotated with diffFromAvg.
-	• Input: [{ id: 1, name: "A", salary: 100 }, { id: 2, name: "B", salary: 200 }]
-	• Expected output: [{ id: 1, name: "A", salary: 100, diffFromAvg: -50 }, { id: 2, name: "B", salary: 200, diffFromAvg: 50 }]
+* 	Input: 
+```js
+[{ id: 1, name: "A", salary: 100 }, { id: 2, name: "B", salary: 200 }]
+```
+* 	Expected output: 
+```js
+[{ id: 1, name: "A", salary: 100, diffFromAvg: -50 }, { id: 2, name: "B", salary: 200, diffFromAvg: 50 }]
+```
 4. Handle an empty array without producing NaN.
-	• Input: []
-	• Expected output: []
+* 	Input: []
+* 	Expected output: []
 
-Topic 13: Check if any or all satisfy a condition (some / every)
+***
+
+## Topic 13: Check if any or all satisfy a condition (some / every)
 
 1. Check if any employee earns at least 160000.
-	• Input: (employees, 160000)
-	• Expected output: true
+* 	Input: (employees, 160000)
+* 	Expected output: true
 2. Check if all employees earn above 80000.
-	• Input: (employees, 80000)
-	• Expected output: true
+* 	Input: (employees, 80000)
+* 	Expected output: true
 3. Check if every department has at least one active employee (combining every + some).
-	• Input: employees
-	• Expected output: false (HR only has inactive Eli)
+* 	Input: employees
+* 	Expected output: false (HR only has inactive Eli)
 4. Check if none of the employees earn under 50000 (!some).
-	• Input: (employees, 50000)
-	• Expected output: true
+* 	Input: (employees, 50000)
+* 	Expected output: true
 5. Check behavior on an empty array for some vs every.
-	• Input: [] with predicate (e) => e.salary > 100000
-	• Expected output: some -> false, every -> true
+* 	Input: [] with predicate (e) => e.salary > 100000
+* 	Expected output: some -> false, every -> true
 
-Topic 14: Find an object by id (find vs filter)
+***
+
+## Topic 14: Find an object by id (find vs filter)
 
 1. Find one employee by existing id.
-	• Input: (employees, 4)
-	• Expected output: { id: 4, name: "Aria", department: "Sales", salary: 95000, active: true }
+* 	Input: (employees, 4)
+* 	Expected output: 
+```js
+{ id: 4, name: "Aria", department: "Sales", salary: 95000, active: true }
+```
 2. Find one employee by missing id (find vs filter).
-	• Input: (employees, 999)
-	• Expected output: find -> undefined, filter -> []
+* 	Input: ```js(employees, 999)```
+* 	Expected output: 
+```js
+find -> undefined, filter -> []
+```
 3. Find the array index of an employee by id (findIndex) and the last match (findLast).
-	• Input: (employees, 6) and predicate e.salary === 165000
-	• Expected output: findIndex -> 5, findLast -> { id: 3, name: "Noah", ... }
+*  	Input: 
+```js
+(employees, 6) and predicate e.salary === 165000
+```
+* 	Expected output: 
+```js
+findIndex -> 5, findLast -> { id: 3, name: "Noah", ... }
+```
 4. Batch-resolve an array of IDs in O(n + m) time using a Map (preserving ID order, skipping missing IDs).
-	• Input: (employees, [5, 999, 1])
-	• Expected output: [Zoe (120000), Maya (140000)]
+* 	Input: ```js(employees, [5, 999, 1])```
+* 	Expected output: 
+```js
+[Zoe (120000), Maya (140000)]
+```
 5. Find an employee by id inside a nested department structure.
-	• Input: ([{ dept: "Sales", members: [{ id: 4, name: "Aria" }] }], 4)
-	• Expected output: { id: 4, name: "Aria" }
-If you want to work through this bank next, I can:
-Give you the JavaScript solutions for the new follow-up variants not covered aboveQuiz you one question at a time in active-recall style
+* 	Input: 
+```js
+([{ dept: "Sales", members: [{ id: 4, name: "Aria" }] }], 4)
+```
+* 	Expected output: ```js
+{ id: 4, name: "Aria" }
+```
+
