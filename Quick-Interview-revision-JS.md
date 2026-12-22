@@ -1,4 +1,4 @@
-# 1. Explain var vs let vs const
+# 1. VAR VS LET VS CONST
 
 > "I look at three things: scope, initialization and reassignment. `var` is function-scoped, while `let` and `const` are block-scoped.
 >
@@ -302,3 +302,21 @@ for (const item of ["a", "b"]) {
 * **Prevention:** Prefer `for...of` with `const` whenever you do not need an index counter.
 
 </details>
+
+# 2. HOISTING
+
+> "Hoisting isn't JavaScript physically moving lines upward. Before executing a script, module or function, the engine creates an execution context and sets up its lexical environment in a creation phase. Blocks get their own lexical environment when execution enters them. Every binding in a scope is registered upfront, but each kind of declaration is initialized differently.
+>
+> Function declarations get their full callable body immediately. `var` is initialized to `undefined`. `let`, `const` and `class` stay uninitialized in the Temporal Dead Zone until execution reaches their line, so early access throws a `ReferenceError`. Function expressions and arrow functions follow the rule of the variable they're assigned to. Imports are hoisted too, and imported modules are evaluated before the importing module's body runs.
+>
+> In production codebases, I treat hoisting as an engine behavior we understand for debugging, never a pattern we rely on. It usually bites as an unexpected `undefined`, or a TDZ error caused by a circular import. We reduce that risk with ES modules, `const` by default, ESLint's `no-var` and `no-use-before-define`, and circular dependency checks in CI."
+
+```js
+sayHi();      // "hi"
+console.log(a); // undefined
+greet();      // TypeError: greet is not a function
+
+function sayHi() { console.log("hi"); }
+var a = 1;
+var greet = () => {};
+```
