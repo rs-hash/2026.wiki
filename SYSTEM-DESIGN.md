@@ -78,3 +78,479 @@
 1. Safe rollouts & compatibility: Feature flags, staged rollouts, and keeping cached client state/API shapes compatible across deploys.
 1. Automated CI guardrails: Bundle-size budgets, module-boundary lint rules, type checks, and automated accessibility checks.
 
+
+# R — Requirements & Scope (Lead Frontend System Design)
+
+**`R` (Requirements) is where you take control of the room in the first 5 minutes—you define what the product does (Functional), prove which quality constraints actually shape the frontend (Non-Functional), and attach a small set of numbers that justify every decision you make later.**
+
+The difference between Senior and Lead here is simple: a Senior asks *"What features do you want?"* and writes down a wish list. A Lead **proposes** a tight MVP, explains *why* each non-functional constraint matters mechanically, and gets fast confirmation so 40+ minutes stay open for Architecture, Data, APIs, and Deep Dives.
+
+---
+
+## 1. Functional Requirements — Deep Dive (90 seconds live)
+
+Every frontend system design prompt breaks down into the same six functional categories. Walk through them quickly and **propose defaults** instead of turning the start of the interview into an interrogation.
+
+1. **Core user journeys (the main loop)**
+   * Identify the 3–4 actions that create value: **discover/read**, **narrow/find** (search, sort, filter), **act/mutate** (create, edit, react, save), and **move deeper** (paginate, open detail view).
+   * *Lead habit:* Separate **must-have read flows** from **heavy authoring flows**. In a News Feed, reading + reacting + commenting is core; building a rich multi-file media editor is a separate 45-minute interview.
+2. **Content & media shapes**
+   * Pin down whether items are uniform (rows in a table) or mixed/variable-height (plain text, rich text with mentions/links, single image, multi-image carousel, embedded video, link preview cards).
+   * *Why it matters later:* Uniform heights allow trivial fixed-size windowing (`index * rowHeight`). Variable heights force measured size caches (`ResizeObserver`), intrinsic media aspect ratios (`width`/`height`) to stop layout shift, and typed rich-text nodes instead of raw HTML.
+3. **Roles, visibility & permissions**
+   * Name who can view vs. create vs. edit/delete (anonymous visitor, signed-in member, owner/author, moderator/admin).
+   * *Why it matters later:* Public anonymous views can be edge-cached (`s-maxage`) or statically generated; personalized or role-gated views need `private` caching and server-enforced authorization (client checks only hide buttons—never protect data).
+4. **Freshness & collaboration mode**
+   * Classify the prompt into one of four modes right away so you don't over-engineer:
+     * **Snapshot / on-demand:** User refreshes or navigates (docs, order history).
+     * **Soft real-time (seconds to minutes):** New items arrive behind a *"Show N new items"* banner so scroll position never jumps (feeds, dashboards).
+     * **Low-latency push (sub-second, single author per record):** Messages and presence stream live (chat, notifications, live scores).
+     * **Multi-writer collaborative:** Two people edit the same document/cell simultaneously (needs OT or CRDTs—only claim this when the prompt asks for it).
+5. **Edge & lifecycle states**
+   * Call out the states candidates forget until the UI breaks: **first-time empty state**, **no-search-results state**, **partial failure** (one widget fails while the rest of the page renders), **validation errors**, **undo / soft delete**, and **deep links** (opening a URL straight to item `#482` or comment `#19`).
+6. **Explicit out-of-scope parking lot**
+   * Name 3–4 adjacent systems you are intentionally skipping: authentication/signup flows, billing, ML ranking/recommendation logic, server-side video transcoding, and moderation tools.
+
+---
+
+## 2. Non-Functional Requirements — Deep Dive (2 minutes live)
+
+Never recite all nine NFRs like a textbook. Pick the **4–5 that change the design** for the prompt in front of you, and state the exact mechanism each one triggers.
+
+| NFR Category | Question to Answer | Design Consequence It Triggers |
+| :--- | :--- | :--- |
+| **Performance & responsiveness** | How fast must first content appear and respond to input? | Sets LCP (`<= 2.5s`), INP (`<= 200ms`), CLS (`<= 0.1`), and initial JS (`<= 170 KB` gzip/Brotli) budgets |
+| **Scalability & session depth** | How many items live on screen and accumulate over 30 minutes? | Chooses pagination vs. `content-visibility: auto` vs. virtualization, plus cache eviction caps |
+| **Reliability & offline tolerance** | What happens on subway drops, 500s, or double-clicks? | Picks read-only cache vs. IndexedDB mutation outbox, `Idempotency-Key`, and retry backoff |
+| **Device & network baseline** | What is the slowest device we promise feels smooth? | Anchors design to mid-tier mobile CPU + 4G RTT (`~100–150ms`) instead of a desktop on fiber |
+| **Accessibility (a11y)** | How do keyboard and assistive-tech users complete core flows? | Requires semantic HTML, WCAG 2.2 AA contrast (`4.5:1` text, `3:1` UI), focus restoration, `aria-live` |
+| **Internationalization (i18n)** | Which languages, calendars, and reading directions ship? | Drives ICU message catalogs, `Intl` formatting, UTC storage, and RTL CSS logical properties |
+| **Security & privacy** | Where does untrusted input or third-party code enter? | Enforces structured AST/sanitization, nonce CSP, `HttpOnly`/`SameSite` cookies, iframe sandboxing |
+| **SEO & link previews** | Must search crawlers and chat apps read rendered HTML? | Pushes public routes to SSR/SSG/ISR instead of pure CSR |
+| **Observability & operability** | How do we measure regressions without flooding telemetry? | Sets RUM percentiles (`p50`/`p75`/`p95`), batched event flushing, and sampling rates |
+
+---
+
+## 3. Client-Side Math — How to Pick Only Useful Numbers (90 seconds live)
+
+Skip backend disk capacity unless asked. Do **at most three** quick calculations that directly defend an engineering decision you will make later:
+
+* **JSON vs. media weight:**  
+  `20 items × 1.5 KB JSON = 30 KB` raw (`~7 KB` compressed). One unoptimized photo is `150–400 KB`—proving immediately that **image sizing, codecs, and JS bundle size** beat micro-optimizing JSON field names.
+* **Memory over a long session:**  
+  `300 scrolled items × 40 DOM nodes = 12,000 live nodes`. One decoded `1200 × 800` RGBA bitmap uses `1200 × 800 × 4 bytes ≈ 3.84 MB` in RAM (`50` retained photos ≈ `192 MB`)—justifying responsive `srcset` sizing and virtualization/windowing.
+* **Request or telemetry bursts:**  
+  * *Input burst:* `6 keys/sec × 50,000 concurrent typers = 300,000 QPS` without debounce/cache—justifying `150–250ms` debounce, minimum query length, prefix caching, and `AbortController`.
+  * *Event burst:* `1M DAU × 50 impressions/day = 50M events/day` (`~580/sec` avg, `3,000–5,000/sec` peak)—justifying client batching (flush every `5s`, at `20` events, or on `visibilitychange` via `navigator.sendBeacon`) plus `1–5%` sampling on non-error traces.
+
+---
+
+## 4. Ready-to-Use Opening Script (Adapts to Any Prompt)
+
+1. **Functional:** *"For the MVP, I'll cover viewing `<items>`, searching/filtering, `<primary mutation>`, and deep-linking to a single item—including empty, loading, and partial-error states. I'll leave `<heavy adjacent system>` out of scope unless you'd like it included."*
+2. **Freshness & roles:** *"I'll assume signed-in members with soft real-time updates—new items sit behind a banner instead of jumping the viewport—rather than simultaneous multi-user editing."*
+3. **Non-Functional & baseline:** *"Our floor is a mid-tier Android device on 4G, targeting `LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1` at p75, WCAG 2.2 AA accessibility, and RTL-ready `Intl` localization."*
+4. **Check-in (one sentence):** *"Before I sketch the architecture and state model, is there any constraint here—like offline editing or strict SEO—you want me to prioritize?"*
+
+---
+
+## 5. Three Mistakes That Cost Lead Points in `R`
+
+* **Asking open-ended questions with no point of view:** Asking *"Should we support mobile? Should it be accessible? Should it be fast?"* wastes time—the answer is always yes. State them as defaults and move on.
+* **Over-scoping into distributed systems:** Promising CRDT conflict resolution, full offline SQL sync, and multi-region WebSockets for a prompt that only needed cursor pagination and optimistic likes traps you in complexity you can't finish cleanly.
+* **Dropping your budgets after minute 5:** If you promise `INP <= 200ms` in `R`, explicitly point back to it in `O` (for example, explaining why you split a heavy modal chunk or wrapped filter updates in `useTransition`).
+
+# A — Architecture & High-Level Design (Lead Frontend System Design)
+
+**`A` (Architecture) takes 10–15% of the round (6–8 minutes)—you choose where HTML is produced, sketch the page zones and data flow, draw module and React boundaries that let multiple engineers ship safely, and isolate third-party code so one bad script cannot take down the page.**
+
+A Senior candidate draws boxes for `Header`, `Sidebar`, and `Feed`. A Lead explains **why** each box lives on the server vs. client, **which direction** dependencies are allowed to flow, and **what happens** when one panel is slow or throws at runtime.
+
+---
+
+## 1. Rendering & Delivery Model (90 seconds live)
+
+Pick the rendering mode from two questions you already answered in `R`: **does this route need SEO or fast first paint**, and **how personalized or fresh is the HTML**?
+
+| Strategy | Where HTML Builds | Strengths | Trade-offs | Best Fit |
+| :--- | :--- | :--- | :--- | :--- |
+| **CSR** (Client-Side Rendering) | Browser after JS downloads and runs | Cheap static CDN hosting; smooth stateful transitions | Slower LCP on mid-tier mobile; weak SEO without pre-rendering | Auth-gated dashboards, editors, internal tools |
+| **SSR** (Server-Side Rendering) | Origin/edge server on each request | Fast HTML arrival with fresh personalized content | Higher TTFB and server compute per view | Feeds, search results, logged-in storefronts |
+| **Streaming SSR / RSC** | Server in progressive chunks | App shell and primary content paint before slow panels finish | Harder full-page CDN caching; stricter server/client serialization rules | Pages pairing fast core content with slower side widgets |
+| **SSG** (Static Site Generation) | Build time | Fastest CDN TTFB; near-zero origin load | Full rebuilds break down at millions of routes | Docs, marketing pages, help centers |
+| **ISR** (Incremental Static Regen) | Build time + timed/on-demand background refresh | CDN speed with bounded staleness | Short window where users see stale copy after edits | Product detail pages, news articles, public catalogs |
+
+* **Hydration trade-off:** Full-page hydration attaches listeners across the whole tree before input settles, hurting `INP`. **Selective hydration** (via independent `<Suspense>` boundaries) and **islands architecture** hydrate visible and interacted regions first while leaving static chrome inert.
+
+---
+
+## 2. UI Zone Sketch & Unidirectional Data Flow (90 seconds live)
+
+Keep the wireframe rough—4 to 5 boxes max—then trace one read and one user action end to end.
+
+```text
++-------------------------------------------------------------------+
+| Sticky Header: brand, global search, notifications, viewer menu   |
++---------------+-----------------------------------+---------------+
+| Left Nav      | Primary Workspace                 | Context Rail  |
+| (routes,      | - Filter / sort bar (URL state)   | (filters,     |
+|  saved views) | - List / canvas / feed stream     |  trends, or   |
+|               | - Pagination sentinel / banner    |  detail pane) |
++---------------+-----------------------------------+---------------+
+```
+
+Map classic **MVC** cleanly onto modern frontend layers so business logic never leaks into JSX:
+
+```text
+Route / Loader (starts parallel data + chunk fetches)
+        |
+        v
+Controller / Application Layer (feature hooks, command handlers, retry & optimistic rules)
+        |                                       ^
+        v                                       | (dispatches user intent, never raw fetch)
+Model / Client Store                            |
+  - Server cache (normalized entities + TTL)    |
+  - URL state (filters, sort, active item)      |
+  - Ephemeral UI state (open modal, draft)      |
+        |                                       |
+        +-------------> View Layer -------------+
+                        (pure presentational components + design-system primitives)
+```
+
+* **Why loaders beat mount-time fetches:** Starting API calls in the route loader (or Server Component) in parallel with JS chunks eliminates parent-to-child fetch waterfalls on 4G (`100–150ms` saved per avoided round trip).
+
+---
+
+## 3. Code & Module Boundaries (90 seconds live)
+
+Organize code so 10–30 engineers can edit features in parallel without merge conflicts or circular imports.
+
+| Pattern | Dependency Rule | Strengths | Trade-offs | Use When |
+| :--- | :--- | :--- | :--- | :--- |
+| **Technical layers** (`components/`, `hooks/`, `api/`) | UI -> hooks -> API | Zero setup on small apps | Files for one feature scatter across the repo; easy to create tangled imports | Prototypes and apps with `< 5` engineers |
+| **Feature-sliced modules** (`features/feed/`, `entities/post/`, `shared/ui/`) | `app -> features -> entities -> shared` (strictly one-way) | Clear ownership per squad; lint rules block cross-feature coupling | Small intentional duplication between sibling features | Most production apps (`5–30+` engineers) |
+| **Finite state machines** (`idle -> validating -> submitting -> error`) | Explicit state + event transition table | Makes impossible UI combinations (loading + error + success) unrepresentable | Extra upfront modeling for simple boolean toggles | Checkout, multi-step forms, uploads, auth |
+| **Micro-frontends** | Independently built/deployed UI slices wired via shell router | Org-level deploy autonomy across separate release schedules | Duplicate bundles, shared design-system drift, cross-slice state seams | Large orgs where deploy coupling is the bottleneck |
+
+* **Lead guardrail:** Enforce layer rules automatically with ESLint import boundaries (`no-restricted-imports` / dependency-cruiser) in CI—conventions written only in docs erode within a month.
+
+---
+
+## 4. React Boundary Design (60 seconds live)
+
+Draw three explicit boundaries inside the component tree:
+
+1. **Server vs. Client boundary (`"use client"`):** Keep data loading, markdown/AST parsing, heavy formatters, and secret access in Server Components. Push `"use client"` down to interactive leaves (search input, reaction button, drawer toggle). When a client wrapper needs server-rendered content inside it, pass it through `children` or named slots (`<FilterDrawer>{serverResults}</FilterDrawer>`) instead of importing the Server Component inside the client file.
+2. **Streaming boundary (`<Suspense>`):** Wrap independent slow panels (recommendations rail, comment thread, analytics card) in separate `<Suspense>` boundaries with fixed-size skeletons matching final geometry so `CLS` stays `<= 0.1`.
+3. **Failure boundary (`ErrorBoundary`):** Place an Error Boundary around every independent widget and route segment so a thrown render error degrades one card with a retry button instead of blanking the whole screen.
+
+---
+
+## 5. Third-Party & Untrusted Code Isolation (30 seconds live)
+
+* **UI isolation:** Render ads, payment fields, maps, and untrusted user embeds inside `<iframe sandbox="..." loading="lazy">` with strict `allow` permissions and explicit `width`/`height` reservations.
+* **Script scheduling:** Load analytics, chat widgets, and session-replay scripts after main hydration (`defer` or idle scheduling) so they never compete for the main thread during initial `INP`.
+* **Compute isolation:** Move heavy client work (CSV parsing, search indexing, image resizing, diffing) into a **Web Worker** so the main thread keeps its `16.6ms` frame budget at 60Hz.
+
+---
+
+## 6. Ready-to-Use Transition Script
+
+1. **Rendering:** *"Because this route needs fast first paint and personalized data, I'll use Streaming SSR with Server Components for the shell and initial slice, keeping `"use client"` on interactive leaves."*
+2. **Layers & modules:** *"I'll structure the repo with feature-sliced modules and one-way imports (`app -> features -> entities -> shared`), keeping server cache separate from URL and local UI state so components stay thin."*
+3. **Resilience:** *"Each secondary panel gets its own `<Suspense>` skeleton and Error Boundary, and any third-party embed runs in a sized, sandboxed `<iframe>`."*
+4. **Check-in (one sentence):** *"Next I'll define the normalized client data model and state ownership—any area of this architecture you want to zoom in on first?"*
+
+---
+
+## 7. Three Mistakes That Cost Lead Points in `A`
+
+* **Marking the root layout `"use client"`:** Ships data-fetching and formatting dependencies to every browser and erases the bundle budget (`<= 170 KB`) set in `R`.
+* **Defaulting to micro-frontends for a single product team:** Introduces runtime duplication, shared-routing complexity, and inconsistent UX without solving an actual org-scale deploy bottleneck.
+* **Drawing components without naming failure isolation:** Leaving out `<Suspense>` granularity, Error Boundaries, and third-party sandboxing signals you haven't operated a high-traffic page with flaky dependencies.
+
+
+# D — Data Model & Client State (Lead Frontend System Design)
+
+**`D` (Data Model) takes 15–20% of the round (8–10 minutes)—you design a single source of truth on the client so mutations never leave stale copies behind, split state into strict ownership buckets, choose the right browser storage tier, and pick a pagination model that stays stable under live updates.**
+
+A Senior candidate pastes the backend JSON response straight into React state (`const [items, setItems] = useState([])`). A Lead normalizes shared entities, types rich content safely, prevents impossible UI flag combinations, and ties storage and pagination choices directly to the budgets set in `R`.
+
+---
+
+## 1. Entity Schema & Normalization (2 minutes live)
+
+Nested API trees (`items[i].author.avatarUrl`) duplicate the same entity across dozens of cards. Updating a user's display name or toggling a reaction on a reshared item forces full-tree scans and creates drift when one copy updates and another does not.
+
+Store **flat entity dictionaries (`Record<EntityId, Entity>`)** alongside **ordered lists of IDs**:
+
+```ts
+type EntityId = string;
+
+type RichTextNode =
+  | { type: 'text'; value: string }
+  | { type: 'mention'; userId: EntityId; label: string }
+  | { type: 'link'; href: string; label: string }
+  | { type: 'hashtag'; tag: string };
+
+interface MediaAsset {
+  id: EntityId;
+  url: string;
+  width: number;
+  height: number;
+  alt: string;
+  placeholder?: string; // Tiny blurhash / dominant color
+}
+
+interface UserEntity {
+  id: EntityId;
+  handle: string;
+  displayName: string;
+  avatarUrl: string;
+}
+
+interface ItemEntity {
+  id: EntityId;
+  authorId: EntityId;
+  body: RichTextNode[];
+  media: MediaAsset[];
+  createdAt: string; // ISO-8601 UTC; format at display time with Intl
+  reactionCount: number;
+  viewerHasReacted: boolean;
+  childCount: number;
+}
+```
+
+* **When NOT to normalize:** Purely read-only, non-overlapping detail pages (such as a single static article or receipt) stay simpler as a keyed query document—normalize as soon as the same entity appears in multiple lists, drawers, or live updates.
+* **Why `RichTextNode[]` beats raw HTML strings:** Server-parsed typed AST nodes let React render mentions, hashtags, and protocol-validated links as real components with automatic text escaping and zero raw HTML injection.
+* **Why `width` and `height` sit on every `MediaAsset`:** The browser computes `aspect-ratio` before image bytes arrive, reserving exact vertical space and holding `CLS <= 0.1`.
+
+---
+
+## 2. State Ownership Buckets & React Tooling (2 minutes live)
+
+Mixing remote server data, URL parameters, and ephemeral UI flags into one global store is the #1 cause of stale views and broken browser Back buttons. Assign every piece of state to exactly one owner:
+
+| State Bucket | Examples | Primary Owner (Generic / React) | Re-render & Lifecycle Rule |
+| :--- | :--- | :--- | :--- |
+| **URL state** | Active tab, filters, sort order, search query, open item ID | Router path + query params | Shareable, bookmarkable, survives hard reload |
+| **Server cache** | Entities, paginated lists, permissions, counts | Normalized cache (TanStack Query, RTK Query, Relay) | Keyed by query params; TTL + background revalidation |
+| **Shared high-frequency UI** | Multi-select IDs, split-pane width, live socket buffer | External selector store (Zustand, Redux Toolkit, Jotai) | Atomic selectors re-render only subscribed leaves |
+| **Low-frequency app config** | Theme, locale, time zone, viewer session metadata | Dependency injection / React Context (split state + dispatch) | Changes rarely; avoids waking every consumer on ticks |
+| **Local leaf UI** | Dropdown open, hover state, unsaved input draft | Component state (`useState` / `useReducer`) | Co-located at the lowest component that needs it |
+| **Derived values** | Filtered rows, subtotal, form validity, badge counts | Pure calculation during render (memoize only if costly) | Never mirrored into state via `useEffect` |
+
+* **Lead guardrail:** Copying props or server responses into local `useState` and syncing them with `useEffect` introduces an extra render commit and silent drift when the upstream record refreshes.
+
+---
+
+## 3. UI Lifecycle State Modeling (60 seconds live)
+
+Replace loose boolean clusters (`isLoading`, `isError`, `isEmpty`, `isRefetching` — `2^4 = 16` combinations, most invalid) with a **discriminated union** so impossible UI states fail at compile time:
+
+```ts
+type CollectionSlice =
+  | { status: 'idle'; ids: []; nextCursor: null; hasMore: true; pendingNewIds: [] }
+  | { status: 'loading-initial'; ids: []; nextCursor: null; hasMore: true; pendingNewIds: [] }
+  | {
+      status: 'ready' | 'loading-more';
+      ids: EntityId[];
+      nextCursor: string | null;
+      hasMore: boolean;
+      pendingNewIds: EntityId[]; // Buffered behind a "Show N new items" pill
+      inlineError?: { code: string; retryable: boolean };
+    }
+  | { status: 'fatal-error'; ids: []; nextCursor: null; hasMore: false; pendingNewIds: []; errorCode: string };
+```
+
+* **Why `inlineError` sits inside `'ready'`:** If page 3 fails while pages 1–2 are already visible, keep the rendered items on screen and show a local retry button at the bottom instead of wiping the whole list with a full-page error state.
+
+---
+
+## 4. Browser Persistence & Caching Tiers (90 seconds live)
+
+Match persistence to data sensitivity, payload size, and main-thread cost:
+
+| Storage Tier | Typical Capacity | I/O & Data Format | Sent on HTTP Requests | Best Fit |
+| :--- | :--- | :--- | :--- | :--- |
+| **In-memory JS** | Tab RAM budget (cap entry count / LRU) | Sync, JS objects | No | Active normalized store & view buffers |
+| **Cookies** | `~4 KB` per cookie | Sync (`document.cookie`), strings | Yes (matching domain/path) | Auth tokens (`HttpOnly`, `Secure`, `SameSite=Lax`) |
+| **`sessionStorage`** | `~5 MB` per origin | Sync (blocks main thread), strings | No | Single-tab multi-step form drafts |
+| **`localStorage`** | `~5 MB` per origin | Sync (blocks main thread), strings | No | Tiny UI prefs (theme, density, collapsed rail) |
+| **IndexedDB** | Large browser-managed quota | Async, structured clone / blobs | No | Offline read snapshots & mutation outbox queue |
+| **Cache API** | Large browser-managed quota | Async, `Request` / `Response` pairs | No (Service Worker controlled) | App shell bundles & immutable static media |
+
+* **Memory cap math from `R`:** Bound in-memory list caches (e.g., retain at most `300–500` records or evict off-window decoded media) so a tab left open all afternoon never balloons RAM. Include a `schemaVersion` integer on persisted IndexedDB records so deploys can wipe or migrate incompatible shapes cleanly.
+
+---
+
+## 5. Pagination & Live Ordering Strategy (90 seconds live)
+
+| Strategy | Request Token | Strengths | Trade-offs | Best Fit |
+| :--- | :--- | :--- | :--- | :--- |
+| **Offset (`page`, `limit`)** | Skip `N` rows | Random jump to page `7`; simple query | Live inserts/deletes shift offsets, causing duplicates or skipped rows | Static admin tables, finite search catalogs |
+| **Cursor (`after`, `limit`)** | Opaque token encoding `(sortKey, uniqueId)` | Stable traversal under live writes; fast index seek | Forward/backward only (no arbitrary page jump) | Infinite feeds, timelines, comment threads, chat |
+| **Time window (`start`, `end`)** | Bounded UTC interval | Immutable historical windows cache cleanly at CDN | Uneven event density requires dynamic bucket splitting | Logs, telemetry charts, calendars |
+
+* **Deduplication & scroll stability:** Deduplicate incoming IDs with a `Set` when appending a cursor page. Buffer newly pushed items in `pendingNewIds` and prepend them only when the user clicks the banner (or is already at `scrollTop === 0`), preventing sudden scroll jumps (`CLS <= 0.1`).
+
+---
+
+## 6. Ready-to-Use Transition Script
+
+1. **Normalization:** *"I'll normalize shared records into flat `byId` maps and store ordered ID arrays per view so a single mutation updates every occurrence on screen."*
+2. **State separation:** *"Filters and active item IDs live in the URL, remote records live in the server cache, and only ephemeral drafts and toggles stay in local component state—with derived values computed on render."*
+3. **Pagination & persistence:** *"I'll use opaque cursor pagination anchored to `(createdAt, id)`, buffer live arrivals in `pendingNewIds` to protect scroll stability, and persist offline reads in versioned IndexedDB rather than synchronous `localStorage`."*
+4. **Check-in (one sentence):** *"Next I'll define the transport, API contracts, and mutation consistency in `I`—anything in the state shape you want to adjust first?"*
+
+---
+
+## 7. Three Mistakes That Cost Lead Points in `D`
+
+* **Using offset pagination on a live feed:** Immediately triggers duplicate cards when a single new item lands between page 1 and page 2.
+* **Storing large JSON caches or auth tokens in `localStorage`:** Synchronous JSON serialization stalls the main thread (hurting `INP`), and readable tokens turn any XSS bug into instant session hijacking.
+* **Duplicating server entities inside Zustand/Redux alongside a query cache:** Creates two competing caches that go out of sync after mutations or background refetches.
+
+
+# I — Interface Definition & API Design (Lead Frontend System Design)
+
+**`I` (Interface Definition) takes 15–20% of the round (8–10 minutes)—you pick the transport protocol, choose the API and real-time delivery model, prevent request waterfalls, guarantee safe retries on flaky connections, and map error codes to predictable UI recovery.**
+
+A Senior candidate lists two REST endpoints (`GET /items` and `POST /items`). A Lead specifies **how bytes move over mobile networks**, **why one push channel fits better than another**, and **how duplicate writes or out-of-order responses are prevented**.
+
+---
+
+## 1. Transport Layer Comparison (60 seconds live)
+
+Start at the wire layer because latency on a 4G mobile link (`~100–150ms` RTT) punishes extra round trips and head-of-line blocking:
+
+| Protocol | Framing & Connections | Header Compression | Head-of-Line Blocking Behavior | Key Takeaway |
+| :--- | :--- | :--- | :--- | :--- |
+| **HTTP/1.1** | Plain text; one active request per TCP connection (`~6` parallel connections per origin) | None (repeated cookies/headers every call) | Blocks at the **HTTP** layer per connection | Forces domain sharding and bundling workarounds |
+| **HTTP/2** | Binary frames; multiplexed parallel streams over a single TCP connection | **HPACK** | Eliminates HTTP blocking, but one lost TCP packet still stalls all streams on that socket | Default baseline for APIs, assets, and SSE |
+| **HTTP/3 (QUIC)** | Binary frames over UDP with independent streams (`0-RTT` / `1-RTT` handshake) | **QPACK** | Packet loss stalls **only** the affected stream | Strongest win on lossy cellular and roaming networks |
+
+---
+
+## 2. API Style & Real-Time Channel Selection (3 minutes live)
+
+Match the read/write API and push channel to the freshness mode you locked down in `R`:
+
+| Mechanism | Direction | Strengths | Trade-offs & Guardrails | Best Fit |
+| :--- | :--- | :--- | :--- | :--- |
+| **REST + Cursor** | Request / response | Native HTTP/CDN caching (`ETag`, `Cache-Control`), simple status codes and debugging | Over-fetching or chained requests unless shaped by a BFF endpoint | Public reads, CRUD resources, paginated feeds |
+| **GraphQL** | Request / response | Client picks exact fields across nested graphs; typed schema across web/iOS/Android | Harder edge caching on `POST`; enforce **persisted queries**, depth limits, and query cost caps | Multi-platform apps with distinct screen payloads |
+| **RPC / tRPC** | Request / response | Shared end-to-end TypeScript contracts with low boilerplate | Couples client and server release cycle / monorepo | Full-stack TypeScript teams shipping together |
+| **Short Polling** | Client interval | Stateless servers, cacheable responses, trivial operations | Empty responses drain mobile battery and inflate QPS | Low-urgency status checks (`30–60s` interval) |
+| **Long Polling** | Held client request | Passes restrictive corporate proxies; near-real-time delivery | Reconnect churn and held server worker slots | Fallback when streaming connections fail |
+| **SSE** (`EventSource` / streamed `fetch`) | Server -> client | Runs over HTTP/2 multiplexing; built-in `Last-Event-ID` resume | One-way only (writes still use HTTP `POST`/`PUT`/`DELETE`) | New-item banners, notifications, live counters, AI token streaming |
+| **WebSockets** | Full duplex | Lowest per-message framing overhead for high-rate two-way messages | Stateful sockets, sticky load balancing, heartbeat pings, idle RAM cost | Chat, multiplayer presence, live trading boards |
+| **WebRTC** | Peer-to-peer (UDP/SRTP) | Sub-100ms media and data channels | Requires signaling server + STUN/TURN relays for NAT traversal | Voice/video calls, screen sharing |
+
+* **Hybrid pattern Leads call out:** Pair **REST/GraphQL** for initial pages and mutations with **SSE** for one-way server notifications—save stateful WebSockets strictly for interactive two-way sessions.
+
+---
+
+## 3. Concrete Endpoint & Event Contracts (2 minutes live)
+
+Write out two crisp contracts—one paginated read and one idempotent mutation—so the interviewer sees how your Data Model (`D`) plugs directly into the wire format:
+
+```http
+GET /v1/feed?cursor=eyJ0cyI6MTc2NjM3OTIwMCwiaWQiOiJwXzkxIn0&limit=20 HTTP/1.1
+Accept: application/json
+```
+
+```json
+{
+  "items": [
+    {
+      "id": "p_90",
+      "authorId": "u_14",
+      "body": [
+        { "type": "text", "value": "Shipped the new table view with " },
+        { "type": "mention", "userId": "u_22", "label": "@maya" }
+      ],
+      "media": [
+        {
+          "id": "m_7",
+          "url": "https://example.com",
+          "width": 1200,
+          "height": 800,
+          "alt": "Benchmark chart comparing render times"
+        }
+      ],
+      "createdAt": "2026-12-21T22:10:00Z",
+      "reactionCount": 18,
+      "viewerHasReacted": false,
+      "childCount": 3
+    }
+  ],
+  "entities": {
+    "users": {
+      "u_14": {
+        "id": "u_14",
+        "handle": "dev_sam",
+        "displayName": "Sam",
+        "avatarUrl": "https://example.com"
+      }
+    }
+  },
+  "pageInfo": {
+    "nextCursor": "eyJ0cyI6MTc2NjM3NTAwMCwiaWQiOiJwXzcxIn0",
+    "hasMore": true
+  }
+}
+```
+
+```http
+POST /v1/items/p_90/comments HTTP/1.1
+Content-Type: application/json
+Idempotency-Key: 9f4c2a10-6b2e-4f1a-9a3b-1c8e7d4f2011
+
+{ "body": "Looks super clean on mobile." }
+```
+
+* **Why return side-loaded `entities.users`:** The client merges referenced users directly into its normalized `entities.users` dictionary in a single round trip without issuing `N+1` profile requests.
+* **Why `Idempotency-Key` is mandatory on writes:** Generate a UUID once when the user submits. If a tunnel drops the response and the client retries, the server recognizes the key and returns the original created comment instead of posting a duplicate.
+
+---
+
+## 4. Data-Fetching Orchestration & React Integration (60 seconds live)
+
+* **Eliminate waterfalls:** Trigger route data fetches in parallel with code chunks (**render-as-you-fetch** via route loaders or Server Components + `<Suspense>`) instead of waiting for nested components to mount and fire sequential `useEffect` calls.
+* **Cancel stale reads:** Pass `AbortController.signal` into every query driven by user input (search, filter, tab switch) and guard state writes with a monotonic request ID or query key so slow earlier responses never overwrite newer results.
+* **Optimistic vs. pessimistic writes:**
+  * **Optimistic (`useOptimistic` or query-cache `onMutate`):** Apply low-risk, reversible updates immediately (reactions, bookmarks, list reorder), retain the previous snapshot, and roll back with a retry action if the server rejects.
+  * **Pessimistic:** Keep an explicit submitting state until server confirmation on irreversible, financial, or inventory-locked writes (checkout, transfers, permission revocation).
+
+---
+
+## 5. Error Contract & Retry Policy (60 seconds live)
+
+Return a consistent JSON envelope (`{ "error": { "code": "...", "message": "...", "retryable": true, "requestId": "..." } }`) and wire status codes to distinct UI actions:
+
+| Status Code | Meaning | Client Behavior |
+| :--- | :--- | :--- |
+| `400` / `422` | Invalid input or validation failure | Never retry; map field errors inline next to the offending inputs |
+| `401` | Expired or missing session | Single-flight token refresh (deduplicate concurrent refreshes); redirect to sign-in if refresh fails |
+| `403` / `404` | Forbidden or missing resource | Never retry; render explicit permission or not-found state without leaking private existence |
+| `409` | Version or state conflict (e.g., stale edit) | Fetch latest server version and prompt user to review/merge rather than silently overwriting |
+| `429` | Rate limited | Honor `Retry-After` header; pause background polling and apply exponential backoff with jitter |
+| `5xx` / network drop | Transient server or connectivity failure | Retry idempotent `GET`s and keyed mutations (`2–3` attempts, exponential backoff + random jitter, e.g., `400ms -> 900ms -> 2.1s`); queue offline low-risk writes in IndexedDB |
+
+---
+
+## 6. Ready-to-Use Transition Script
+
+1. **Transport & API:** *"Over HTTP/2 and HTTP/3, I'll serve cursor-paginated reads via REST with side-loaded normalized entities, paired with a lightweight SSE stream for new-item notifications instead of keeping stateful WebSockets open for passive browsing."*
+2. **Waterfalls & writes:** *"Route loaders kick off initial fetches alongside code chunks to avoid waterfalls. Low-risk mutations update optimistically with a client-generated `Idempotency-Key` and snapshot rollback on failure."*
+3. **Resilience:** *"Only transient `5xx` and network drops auto-retry with exponential backoff and jitter, while `429` honors `Retry-After` and `401` shares a single in-flight refresh promise."*
+4. **Check-in (one sentence):** *"Next I'll dive into `O`—network/runtime performance, accessibility, internationalization, and security—any API edge case you want to stress-test first?"*
+
+---
+
+## 7. Three Mistakes That Cost Lead Points in `I`
+
+* **Defaulting to WebSockets for one-way notifications:** Pays sticky load-balancer, heartbeat, and idle-memory costs when HTTP/2 SSE solves the requirement natively.
+* **Retrying mutations without an `Idempotency-Key`:** Turns a brief mobile packet drop into duplicate comments, orders, or charges.
+* **Retrying every failed status code blindly:** Hammering `400`, `403`, or unthrottled `429` responses amplifies outages and wastes user battery.
