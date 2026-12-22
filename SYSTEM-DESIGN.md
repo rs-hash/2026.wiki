@@ -554,3 +554,174 @@ Return a consistent JSON envelope (`{ "error": { "code": "...", "message": "..."
 * **Defaulting to WebSockets for one-way notifications:** Pays sticky load-balancer, heartbeat, and idle-memory costs when HTTP/2 SSE solves the requirement natively.
 * **Retrying mutations without an `Idempotency-Key`:** Turns a brief mobile packet drop into duplicate comments, orders, or charges.
 * **Retrying every failed status code blindly:** Hammering `400`, `403`, or unthrottled `429` responses amplifies outages and wastes user battery.
+
+# O — Optimizations, Accessibility, i18n & Security (Lead Frontend System Design)
+
+**`O` takes 35–40% of the round (15–20 minutes)—this is where you redeem every budget you promised in `R` (`LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1`, initial JS `<= 170 KB`, WCAG 2.2 AA, RTL i18n, and XSS/auth safety) by naming the exact browser mechanism and its trade-off.**
+
+A Senior candidate rattles off buzzwords (*"lazy load, debounce, memoize, add ARIA, sanitize HTML"*). A Lead ties each optimization to **the bottleneck it removes** (network bytes, main-thread blocking, layout/paint cost, RAM growth, assistive-tech operability, or untrusted input boundaries).
+
+---
+
+## 1. Network & Asset Delivery (4 minutes live)
+
+* **Compression strategy:** Pre-compress static JS, CSS, and SVG artifacts at build time using **Brotli** (higher compression ratio than gzip, zero runtime CPU hit). For dynamic API JSON responses, use fast **gzip** or low-level Brotli (`level 4–5`) so server CPU does not spike under peak QPS.
+* **HTTP caching tiers:**
+
+| Asset Class | `Cache-Control` Header | Why |
+| :--- | :--- | :--- |
+| Content-hashed JS / CSS / fonts | `public, max-age=31536000, immutable` | Filename hash busts cache on deploy; zero revalidation round trips |
+| Public, non-personalized API reads | `public, s-maxage=30, stale-while-revalidate=120` | CDN serves warm responses instantly while refreshing in the background |
+| Personalized / authenticated API reads | `private, no-store` | Prevents shared CDNs or proxies from leaking one user's payload to another |
+
+* **Bundle discipline (holding `<= 170 KB` compressed):**
+  * Split bundles by **route** and by **heavy interaction** (rich composer, lightbox modal, chart library, code editor).
+  * Enforce pure ESM named imports (`sideEffects: false` in package metadata) so bundler tree shaking drops unused exports.
+  * Prefetch likely next-route chunks on link hover/focus or viewport entry (`<link rel="prefetch">`) only when `navigator.connection?.saveData` is false.
+* **Media delivery (solving the `3.84 MB` decoded bitmap math from `R`):**
+  * Serve `AVIF` / `WebP` through an image CDN resized to container breakpoints via `srcset` and `sizes` so mobile never downloads desktop-width bitmaps.
+  * Put `fetchpriority="high"` (and omit `loading="lazy"`) on the single above-the-fold **LCP** image; apply `loading="lazy"` and `decoding="async"` below the fold.
+  * Reserve exact layout boxes with `width`, `height`, and CSS `aspect-ratio` so images never shift content (`CLS <= 0.1`).
+
+---
+
+## 2. Runtime, Rendering & React Speed (5 minutes live)
+
+### Scaling Large Lists & DOM Weight
+
+| Technique | Mechanism | Strengths | Trade-offs | Use When |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pagination** | Render `20–50` items per view | Tiny DOM, native browser Find (`Ctrl+F`) works out of the box | Extra click to move between pages | Tables, search catalogs, admin lists |
+| **CSS `content-visibility: auto`** | Browser skips layout and paint for off-screen nodes | Keeps real DOM intact (`Ctrl+F` works), near-zero JS | Needs `contain-intrinsic-size` estimate to stop scrollbar jumps | Medium streams (`100–1,000` items) |
+| **Windowing / Virtualization** | Mount only visible viewport rows + overscan buffer | Constant live DOM node count even at `100k` rows | Dynamic heights require a measured size cache (`ResizeObserver`); breaks native `Ctrl+F` | Huge feeds, logs, data grids |
+
+### Browser Frame Budget (`< 16.6ms` at 60Hz)
+* **Compositor-only animations:** Animate `transform` and `opacity` exclusively. Animating `height`, `top`, `left`, or `margin` forces layout reflow and repaint across sibling elements.
+* **Avoid layout thrashing:** Never alternate DOM style writes and geometric reads (`getBoundingClientRect()`, `offsetHeight`) inside a loop—batch all reads before writes, or read dimensions asynchronously from `ResizeObserver`.
+* **Defer non-critical scripts:** Load analytics, chat widgets, and secondary embeds after initial hydration (`defer` or `requestIdleCallback`) so they never contend with early taps (`INP <= 200ms`).
+
+### Input Rate & Race-Condition Controls
+* **Debounce (`150–250ms`):** Wait until bursty events pause before firing (search typeahead, draft autosave).
+* **Throttle / `requestAnimationFrame`:** Cap execution to once per interval or paint frame (drag handles, canvas pan/zoom). Prefer `IntersectionObserver` over raw `scroll` listeners for infinite-scroll sentinels and impression tracking.
+* **Batched telemetry:** Buffer impression and interaction events in memory and flush every `5s`, at `20` events, or on `visibilitychange` via `navigator.sendBeacon` so background tab closes still deliver without spawning one HTTP request per card.
+
+### React Rendering Efficiency (In Order of Leverage)
+1. **Push fast state down** into the smallest leaf component that reads it (typing, hover, timer ticks).
+2. **Lift expensive trees up via `children` slots** so stateful wrappers (drawers, scroll containers) keep the same element reference and skip re-rendering heavy subtrees.
+3. **Use stable domain `key`s (`item.id`)**—never array indices on lists that insert, reorder, filter, or delete.
+4. **Separate urgent input from heavy renders:** Use `useTransition` for interruptible state updates (switching tabs, applying heavy filters) and `useDeferredValue` when passing a fast-changing value into a costly child you don't control.
+5. **Memoize selectively (`React.memo`, `useMemo`, `useCallback`)** only around measured hot spots (such as virtualized rows receiving stable callbacks), or rely on the React Compiler where enabled.
+
+---
+
+## 3. Accessibility & Internationalization (3 minutes live)
+
+### Accessibility (WCAG 2.2 AA)
+* **Semantics before ARIA:** Use native `<header>`, `<nav>`, `<main>`, `<article>`, `<button>`, and `<a href>` first; native controls already provide keyboard activation, focusability, and role exposure.
+* **Contrast & typography:** Meet `4.5:1` contrast for normal text and `3:1` for large text and UI boundaries in both light and dark themes (`prefers-color-scheme`). Size typography in `rem` so user font-size preferences scale cleanly without clipping containers.
+* **Keyboard & focus management:** Keep logical `Tab` order and visible `:focus-visible` rings; render dialogs/menus via React `createPortal` to escape parent `overflow: hidden` / stacking contexts while trapping focus inside and restoring focus to the trigger element on `Escape`/close. Use roving `tabindex` inside composite widgets (tabs, toolbars, reaction pickers).
+* **Screen readers & motion:** Wire reusable form controls with `useId()` (`htmlFor`, `aria-describedby`), announce async state changes (loaded items, saved comments, inline errors) via `aria-live="polite"`, keep interactive touch targets comfortable (`>= 24x24` CSS px WCAG 2.2 floor, `44x44` on mobile), and honor `prefers-reduced-motion: reduce`.
+
+### Internationalization (i18n) & Localization (l10n)
+* Externalize UI copy into lazy-loaded locale bundles with **ICU MessageFormat** for plurals and gender (never concatenate translated sentence fragments).
+* Format dates, relative times, numbers, and currencies with native `Intl.DateTimeFormat`, `Intl.RelativeTimeFormat`, and `Intl.NumberFormat`—converting stored UTC ISO-8601 timestamps to the viewer's time zone at render time.
+* Write layout styles with **CSS logical properties** (`margin-inline-start`, `padding-inline`, `inset-inline-end`, `text-align: start`) so Arabic and Hebrew (`dir="rtl"`) mirror automatically without maintaining duplicate stylesheets.
+
+---
+
+## 4. Security — Defense in Depth (3 minutes live)
+
+| Threat | Primary Control | Secondary Layer |
+| :--- | :--- | :--- |
+| **XSS (Cross-Site Scripting)** | Render typed `RichTextNode[]` AST via React auto-escaping; avoid `dangerouslySetInnerHTML` and untrusted JSX prop spreading (`{...userObj}`) | Allowlist HTML sanitizer (`DOMPurify`) when HTML is unavoidable; allow only `https:`/`http:` URL schemes (block `javascript:`/`data:`); nonce-based **CSP** without `unsafe-inline` |
+| **Session theft & CSRF** | Store session tokens in `HttpOnly`, `Secure`, `SameSite=Lax` cookies (never `localStorage`) | Anti-CSRF token + strict `Origin`/`Referer` validation on state-changing requests |
+| **Cross-origin data leak (CORS)** | Explicit `Access-Control-Allow-Origin` allowlist | Never pair wildcard `*` with `Access-Control-Allow-Credentials: true` |
+| **Abuse / DDoS bursts** | Edge/gateway token-bucket rate limits returning `429` + `Retry-After` | Client exponential backoff with jitter + minimum input thresholds |
+| **Compromised third-party code** | `<iframe sandbox>` for embeds/ads | Subresource Integrity (`integrity` hash) on external static CDN scripts |
+
+---
+
+## 5. Ready-to-Use Transition Script
+
+1. **Delivery & runtime:** *"To hit `LCP <= 2.5s` and `INP <= 200ms`, I'll serve Brotli-compressed immutable bundles under `170 KB`, size responsive `AVIF`/`WebP` images with `fetchpriority="high"` on the hero media, virtualize long lists with `ResizeObserver` height caching, and wrap heavy filter updates in `useTransition`."*
+2. **Accessibility & i18n:** *"Components build on semantic HTML, `rem` type, `useId()` wiring, portal focus restoration, `aria-live="polite"` announcements, `Intl` formatting, and CSS logical properties for RTL."*
+3. **Security:** *"Typed AST rendering plus nonce CSP and protocol allowlisting block XSS, while `HttpOnly`/`SameSite=Lax` cookies and gateway rate limits protect sessions and endpoints."*
+4. **Check-in (one sentence):** *"To wrap up, I'll cover Production Operations and Team Guardrails so we can measure regressions and ship safely—any area in `O` you'd like to go deeper on first?"*
+
+---
+
+## 6. Three Mistakes That Cost Lead Points in `O`
+
+* **Memoizing everything reflexively:** Wrapping trivial components in `React.memo` and `useCallback` adds comparison overhead and code clutter when pushing state down or using `children` slots solves the re-render cleanly.
+* **Using virtualization without mentioning dynamic heights or `Ctrl+F`:** Stating the trade-off (and when `content-visibility: auto` is enough) separates real production experience from memorized advice.
+* **Treating security as "React escapes everything":** Interviewers probe directly for `href="javascript:..."`, `dangerouslySetInnerHTML`, third-party scripts, and tokens stored in `localStorage`.
+
+# Production Operations & Team Guardrails (Lead Frontend System Design Close)
+
+**The final 3–5 minutes of a 45-to-60-minute round are where you separate Lead from Senior—you prove you can detect regressions on real devices, roll out risky changes without breaking cached clients, and encode your architecture rules into CI so a growing team cannot drift.**
+
+A Senior candidate stops as soon as the boxes, state shape, and optimizations are on the board. A Lead closes with **how this system behaves six months after launch**, when five squads ship daily and a mid-tier phone hits a slow release.
+
+---
+
+## 1. Real-User Monitoring (RUM) & Telemetry Discipline (90 seconds live)
+
+Synthetic Lighthouse runs on a fast CI runner catch gross mistakes, but they never see real cellular packet loss, browser extensions, or a 30-minute scrolled tab. Track **field telemetry at `p50`, `p75`, and `p95`**—never averages, which hide slow tails on mid-tier hardware.
+
+| Signal Category | Exact Metrics to Capture | Segment / Tag Dimensions | Alert Trigger Example |
+| :--- | :--- | :--- | :--- |
+| **Core Web Vitals** | `LCP`, `INP`, `CLS` (plus `TTFB` to split origin vs. client time) | Route template, device memory bucket, connection type, release SHA | `p75 INP > 200ms` or `p75 LCP > 2.5s` for 15 minutes post-deploy |
+| **API & push health** | Latency (`p50`/`p75`/`p95`), status buckets (`4xx`, `429`, `5xx`), SSE reconnect rate | Endpoint template (never raw IDs), region | `5xx` rate `> 1%` or sudden spike in `429` throttling |
+| **Long-session health** | JS heap snapshots (where supported), live DOM node count, dropped animation frames | Session duration (`< 2m`, `2–15m`, `> 15m`), list depth | Rising `INP` or memory growth after `> 200` scrolled items |
+| **Business funnel health** | Primary interaction success rate, optimistic rollback rate, empty-state rate | Feature flag variant, locale, auth state | Optimistic rollback rate jumps above baseline (`> 0.5%`) |
+
+* **Volume control (closing the loop from `R`):** Keep cardinality bounded (tag by route pattern `/items/:id`, never by raw `itemId` or `userId`). Batch non-error analytics in memory (flush every `5s`, at `20` events, or on `visibilitychange` via `navigator.sendBeacon`) and sample routine performance traces (`1–5%`), while capturing **100% of fatal errors and failed mutations** with rate caps per session so one looping bug cannot flood ingestion bills.
+
+---
+
+## 2. Error Visibility & Actionable Debugging (60 seconds live)
+
+* **Layered capture:** Hook global `window.addEventListener('error')`, `window.addEventListener('unhandledrejection')`, and React `ErrorBoundary` `componentDidCatch` into one reporter tagged with `releaseSha`, `route`, `featureFlag` state, and the failing API `requestId` from `I`.
+* **Private source maps:** Upload source maps during CI directly to the observability platform tied to the exact build SHA, and **strip public `.map` files from CDN output** so stack traces resolve to exact TypeScript lines without publishing source bundles.
+* **Noise filtering:** Drop or bucket known third-party browser extension errors and aborted navigation fetches (`AbortError` from intentional `AbortController` cancellation) so on-call engineers never get paged for expected behavior.
+
+---
+
+## 3. Safe Rollouts & Cross-Deploy Compatibility (60 seconds live)
+
+Browsers keep old tabs open for hours or days while new deploys land on the CDN. Treat every release as **two client versions talking to the backend at the same time**:
+
+1. **Staged delivery & kill switches:** Gate major features behind server-evaluated feature flags (`internal -> 1% -> 10% -> 50% -> 100%`) with automated rollback if `p75` Web Vitals or error rates breach thresholds. Keep a client kill switch for high-risk widgets (live stream banner, rich embed renderer) that degrades cleanly to static fallback without a redeploy.
+2. **Expand-and-contract API changes:** Add new fields optionally first, ship the frontend reading the new shape with fallback to the old shape, and remove deprecated fields only after old client versions drain from RUM telemetry.
+3. **Chunk-mismatch recovery:** When a user navigates inside an hours-old tab and a lazy-loaded route chunk returns `404` after a deploy, catch the dynamic import failure and prompt (or perform once, guarded by a `sessionStorage` flag to prevent reload loops) a clean document reload to pick up the new manifest.
+4. **Persisted cache versioning:** Bump `schemaVersion` on IndexedDB stores and offline mutation queues whenever record shapes change; either run a deterministic migration function or clear stale read snapshots while preserving un-synced user mutations.
+
+---
+
+## 4. Automated CI Guardrails for Multi-Team Scale (60 seconds live)
+
+Architecture rules written only in a wiki decay as deadlines hit. Enforce the contracts from `R` through `O` automatically on every pull request:
+
+| Guardrail | Tool / Mechanism | What It Protects |
+| :--- | :--- | :--- |
+| **Bundle-size budget** | CI bundle analyzer gate per route chunk | Blocks PRs that push initial compressed JS past `170 KB` without explicit review |
+| **Module-boundary lint** | ESLint import restrictions / dependency graph check | Enforces one-way `app -> features -> entities -> shared` imports from `A` |
+| **Strict type & API contract checks** | TypeScript strict mode + generated schema types (OpenAPI / GraphQL) | Catches breaking backend field renames at build time instead of runtime |
+| **Accessibility checks** | Automated DOM/axe assertions in component tests + keyboard smoke flow | Catches missing accessible names, duplicate IDs, and broken dialog focus early |
+| **End-to-end critical path** | Playwright smoke suite on throttled mobile viewport | Verifies initial load, cursor pagination, optimistic write + rollback, and offline error recovery |
+
+---
+
+## 5. Ready-to-Use Closing Script (Final 2 Minutes)
+
+1. **Observability:** *"Post-launch, I'd track `LCP`, `INP`, and `CLS` at `p50`, `p75`, and `p95` segmented by route pattern, device tier, and release SHA, while batching routine events via `sendBeacon` and sampling non-error traces at `1–5%` so observability costs stay flat."*
+2. **Rollout safety:** *"Because stale browser tabs outlive deploys, we'll ship behind staged feature flags with a widget kill switch, handle lazy-chunk `404`s with a single guarded reload, and version IndexedDB schemas so upgrades never drop queued user writes."*
+3. **Team guardrails:** *"Finally, I'd lock our budgets into CI—route bundle limits, one-way module import lint rules, generated API types, and a throttled mobile smoke test—so the team keeps these guarantees as the codebase grows."*
+
+---
+
+## 6. Three Mistakes That Cost Lead Points in the Close
+
+* **Reporting averages instead of percentiles:** Saying *"We'll monitor average load time"* hides the slow `p75`/`p95` mobile tail you anchored your entire design around in `R`.
+* **Logging raw `AbortError`s or unbounded route labels:** Turns intentional race-condition cancellations into alert noise and explodes telemetry cardinality.
+* **Assuming every user refreshes immediately after a deploy:** Ignoring stale lazy-chunk `404`s, dual API shapes, and versioned IndexedDB records is the classic gap between designing on a whiteboard and owning production traffic.
