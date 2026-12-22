@@ -1,3 +1,104 @@
+# JavaScript Execution Context, Lexical Environment & Execution Phases
+
+Every time JavaScript runs a script or calls a function, it creates an **Execution Context** containing a **Lexical Environment**, then runs it in two passes: the **Creation Phase** (allocating variables and functions) and the **Execution Phase** (running code line by line).
+
+## The Big Picture
+
+Think of an **Execution Context** as a temporary workspace box pushed onto the **Call Stack**. Inside that box lives the **Lexical Environment**—the notebook that stores variable names, their values, and a link to the outer scope.
+
+```text
+CALL STACK
+┌──────────────────────────────────────────────────────────┐
+│  Function Execution Context: greet("Ada")                │
+│  ┌────────────────────────────────────────────────────┐  │
+│  │ Lexical Environment (greet)                        │  │
+│  │  • Environment Record (local variables)            │  │
+│  │      name: "Ada", prefix: "Hi"                     │  │
+│  │  • Outer reference ──────────────┐                 │  │
+│  └──────────────────────────────────┼─────────────────┘  │
+│  • this binding                     │                    │
+└─────────────────────────────────────┼────────────────────┘
+                                      ▼
+┌──────────────────────────────────────────────────────────┐
+│  Global Execution Context (created first when file runs) │
+│  ┌────────────────────────────────────────────────────┐  │
+│  │ Lexical Environment (global)                       │  │
+│  │  • Environment Record                              │  │
+│  │      greeting: "Hello", greet: <fn>                │  │
+│  │  • Outer reference: null                           │  │
+│  └────────────────────────────────────────────────────┘  │
+│  • this binding (window in browsers / globalThis)        │
+└──────────────────────────────────────────────────────────┘
+```
+
+## What Each Piece Actually Is
+
+- **Execution Context:** The active runtime box for one unit of running code. JavaScript creates one **Global Execution Context (GEC)** when the script starts, and a fresh **Function Execution Context (FEC)** each time a function is invoked (not when it is defined).
+- **Lexical Environment:** The scope structure attached to that context (and also created when entering a `{ ... }` block with `let` or `const`). It holds two parts:
+  - **Environment Record:** The table mapping variable, parameter, and function names to their bindings. In spec terms, a context keeps a `VariableEnvironment` (for `var` and top-level function declarations) alongside a `LexicalEnvironment` (for `let`, `const`, `class`, and block scopes).
+  - **Outer Environment Reference:** A pointer to the Lexical Environment where the code was **written** in the source file—not where it was called. Walking this chain of pointers is scope lookup.
+- **`this` Binding:** Determined at call time for regular functions (whereas arrow functions skip creating their own `this` and look it up through the outer Lexical Environment like a regular variable).
+
+## When Each Phase Runs (Step-by-Step Trace)
+
+```js
+var greeting = "Hello";
+let punctuation = "!";
+
+function greet(name) {
+  let prefix = "Hi";
+  return `${prefix}, ${name}${punctuation}`;
+}
+
+const message = greet("Ada");
+```
+
+1. **Global Creation Phase** (happens right after parsing, before line 1 executes):
+   - The Global Execution Context and its Global Lexical Environment are created and pushed onto the Call Stack.
+   - `var greeting` is registered and initialized to `undefined`.
+   - `let punctuation` and `const message` are registered as **uninitialized** in the **Temporal Dead Zone (TDZ)**—reading them before their line runs throws a `ReferenceError`.
+   - `function greet` is registered and immediately points to the full function object in heap memory, which stores its internal `[[Environment]]` link pointing to the Global Lexical Environment.
+
+   ```text
+   After Global Creation Phase:
+     greeting    -> undefined
+     punctuation -> <uninitialized (TDZ)>
+     greet       -> <fn greet> ([[Environment]] -> Global LE)
+     message     -> <uninitialized (TDZ)>
+   ```
+
+2. **Global Execution Phase** (runs top to bottom):
+   - Line 1 assigns `greeting = "Hello"`.
+   - Line 2 assigns `punctuation = "!"` (leaves TDZ).
+   - Line 4 skips over the `greet` body because it was already set up during creation.
+   - Line 9 calls `greet("Ada")`, pausing the Global Execution Phase until `greet` finishes.
+
+3. **`greet` Creation Phase** (triggered by the call `greet("Ada")`):
+   - A new Function Execution Context and Lexical Environment are created and pushed onto the top of the Call Stack.
+   - Its outer reference is copied from `greet`'s saved `[[Environment]]` (the Global Lexical Environment).
+   - Parameter `name` is initialized to `"Ada"`.
+   - Local `let prefix` is registered as `<uninitialized (TDZ)>`.
+
+4. **`greet` Execution Phase**:
+   - `prefix` is assigned `"Hi"` (leaves TDZ).
+   - To build `` `\${prefix}, name{punctuation}` ``, JavaScript checks `greet`'s Environment Record first (finds `prefix` and `name`), does not find `punctuation`, and follows the outer reference to Global (finds `"!"`).
+   - `"Hi, Ada!"` is returned. `greet`'s Execution Context is popped off the Call Stack.
+
+5. **Back in Global Execution Phase**:
+   - `message` receives `"Hi, Ada!"` (leaves TDZ).
+   - Once no synchronous code remains, the Global Execution Context finishes. (If `greet` had returned an inner function, that inner function's `[[Environment]]` would keep `greet`'s Lexical Environment alive in heap memory even after the context was popped—which is how closures work.)
+
+## Quick Comparison of Declarations in the Creation Phase
+
+| Declaration | Scope record | State before its line runs | Early read result |
+| --- | --- | --- | --- |
+| `var x = 1` | Variable / function scope | `undefined` | `undefined` |
+| `let x = 1` | Lexical (block/function/global) | `<uninitialized>` (TDZ) | `ReferenceError` |
+| `const x = 1` | Lexical (block/function/global) | `<uninitialized>` (TDZ) | `ReferenceError` |
+| `function f() {}` | Function / global (block rules vary) | Full function object | Callable immediately |
+
+
+
 # 1. VAR VS LET VS CONST
 
 > "I look at three things: scope, initialization and reassignment. `var` is function-scoped, while `let` and `const` are block-scoped.
