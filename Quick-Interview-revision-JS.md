@@ -421,3 +421,162 @@ function sayHi() { console.log("hi"); }
 var a = 1;
 var greet = () => {};
 ```
+
+# 3. JavaScript `this`
+
+> "For a regular function, `this` depends on **how it's called**, not where it's defined. Arrow functions have no `this` of their own, so they take it from the surrounding scope where they're created."
+
+### Key points
+
+- **Priority:** `new`, then `bind`, then `call`/`apply`, then `obj.method()`, then a plain call.
+- **Plain call:** `this` is `undefined` in strict mode, or the global object otherwise.
+- **Lost receiver:** passing `obj.method` as a callback drops `obj`. Wrap it in an arrow or bind it.
+- **Arrows:** `call`, `apply` and `bind` can't change their `this`, and they can't be used with `new`.
+- **Methods:** `call` takes separate arguments, `apply` takes an array, and `bind` returns a new function.
+
+### Lead-level finish
+
+> "In a codebase, I watch for lost `this` in callbacks, event listeners and class methods. I prefer arrows for callbacks and regular method syntax for object methods, and TypeScript's `noImplicitThis` catches many mistakes early."
+
+*Delivery tip: Say the opening and the priority order first (~30 seconds). Add the rest if asked.*
+
+### Whiteboard example (assume strict mode)
+
+```js
+const user = {
+  name: "Ramya",
+  greet() { return this?.name; },
+};
+
+// 1. Method call: the object before the dot
+user.greet();                  // "Ramya"
+
+// 2. Plain call: the receiver is lost
+const greet = user.greet;
+greet();                       // undefined
+
+// 3. call / apply: set `this` for one call
+greet.call({ name: "Sam" });   // "Sam"
+greet.apply({ name: "Ana" });  // "Ana"
+
+// 4. bind: returns a new function with `this` fixed
+const bound = greet.bind(user);
+bound();                       // "Ramya"
+
+// 5. new: `this` is the new object
+function Person(name) { this.name = name; }
+new Person("Lee").name;        // "Lee"
+
+// 6. Arrow: takes `this` from the surrounding method
+const team = {
+  name: "UI",
+  members: ["A", "B"],
+  list() {
+    return this.members.map(m => `${this.name}-${m}`);
+  },
+};
+team.list();                   // ["UI-A", "UI-B"]
+```
+
+### How to explain it
+
+> "`greet` is the same function in the first four cases, but the result changes because the call changes. `new` creates a fresh object and uses it as `this`. In `list`, the arrow has no `this` of its own, so it uses `list`'s, which is `team`."
+
+### Real-world bug to mention
+
+```js
+setTimeout(user.greet, 0);          // loses `user`
+setTimeout(() => user.greet(), 0);  // keeps `user`
+```
+
+The first passes only the function. The second calls it as a method, so `this` is `user`.
+
+---
+
+## `Function.prototype.myBind` Polyfill
+
+### Simple implementation
+
+```js
+Function.prototype.myBind = function (context, ...args) {
+  if (typeof this !== "function") {
+    throw new TypeError("myBind must be called on a function");
+  }
+
+  const originalFn = this;
+
+  return function (...newArgs) {
+    return originalFn.apply(context, [...args, ...newArgs]);
+  };
+};
+```
+
+### Example usage
+
+```js
+function greeting(greet) {
+  return `${greet} ${this.name}`;
+}
+
+const greet1 = greeting.myBind({ name: "Ramya" });
+console.log(greet1("Hello")); // "Hello Ramya"
+```
+
+### Supporting `new` (when asked as a follow-up)
+
+```js
+Function.prototype.myBind = function (context, ...args) {
+  if (typeof this !== "function") {
+    throw new TypeError("myBind must be called on a function");
+  }
+
+  const originalFn = this;
+
+  const boundFn = function (...newArgs) {
+    if (this instanceof boundFn) {
+      return new originalFn(...args, ...newArgs);
+    }
+    return originalFn.apply(context, [...args, ...newArgs]);
+  };
+
+  return boundFn;
+};
+```
+
+### Common pitfalls
+
+- Assigning `Function.prototype.myBind() = ...` calls `myBind` while it is still `undefined` and throws a `TypeError`. Assign to `Function.prototype.myBind` without parentheses.
+- Binding an arrow function only partially applies arguments (`...args`); its `this` stays locked to its enclosing lexical scope.
+- Forgetting `return` inside the target function or inside the returned wrapper causes the call to evaluate to `undefined`.
+
+---
+
+## Quick self-quiz
+
+<details>
+<summary>1. Why does <code>const fn = user.greet; fn();</code> return <code>undefined</code> in strict mode?</summary>
+
+Copying `user.greet` into a standalone variable extracts only the function reference and drops `user`. Calling `fn()` is a plain call, so `this` is `undefined` in strict mode.
+
+</details>
+
+<details>
+<summary>2. What does <code>arrowFn.bind({ name: "Ramya" })("Hello")</code> change?</summary>
+
+It forwards `"Hello"` as the first argument, while leaving `this` unchanged because arrow functions have no own `this` binding.
+
+</details>
+
+<details>
+<summary>3. Why does <code>el.removeEventListener("click", obj.handler.bind(obj))</code> fail to remove the listener?</summary>
+
+Each `.bind(obj)` call returns a brand-new function reference, so it does not match the function identity passed to `addEventListener`. Store the bound function once and reuse it.
+
+</details>
+
+<details>
+<summary>4. How does <code>new</code> beat <code>bind</code> in precedence?</summary>
+
+When invoked with `new`, `this` inside the wrapper is an instance of `boundFn` (`this instanceof boundFn`), so the bound `context` is ignored and a fresh instance of `originalFn` is constructed instead.
+
+</details>
